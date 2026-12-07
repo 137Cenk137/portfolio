@@ -25,3 +25,6 @@ dist-ssr
 
 # Env
 .env
+
+# Original (uncompressed) 3D models — compressed copies live in public/models
+models-src/

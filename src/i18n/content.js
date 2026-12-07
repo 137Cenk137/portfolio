@@ -24,6 +24,12 @@ export const ui = {
   },
   hero: {
     hello: { en: "Hi, I'm Cenk.", tr: 'Merhaba, ben Cenk.' },
+    tagline: {
+      en: ['I process signals ', 'inside the device', ' and carry them out with software.'],
+      tr: ['Sinyali ', 'cihazın içinde', ' işliyor, yazılımla dünyaya taşıyorum.'],
+    },
+    roles: { en: 'Electrical & Electronics · Embedded · Software', tr: 'Elektrik-Elektronik · Gömülü sistemler · Yazılım' },
+    explore: { en: 'Explore projects', tr: 'Projeleri keşfet' },
     intro: {
       en: "I study Electrical & Electronics Engineering and I build software. I'm one of the co-founders of Er Eğitim, where I write the backend of a learning platform that works with sensor-equipped devices.",
       tr: "Elektrik-elektronik mühendisliği okuyorum ve yazılım geliştiriyorum. Er Eğitim'in kurucu ortaklarından biriyim; orada sensörlü cihazlarla çalışan bir eğitim platformunun backend'ini yazıyorum.",
@@ -63,8 +69,14 @@ export const ui = {
   },
   projects: {
     title: { en: "What I've worked on", tr: 'Üzerinde çalıştıklarım' },
+    subtitle: {
+      en: 'Hardware, software and the place where they meet.',
+      tr: 'Donanım, yazılım ve ikisinin buluştuğu yer.',
+    },
     allOnGithub: { en: 'All on GitHub →', tr: "Tümü GitHub'da →" },
     role: { en: 'My role', tr: 'Rolüm' },
+    open: { en: 'View project', tr: 'Projeyi incele' },
+    code: { en: 'Code', tr: 'Kod' },
   },
   experience: {
     title: { en: 'Experience', tr: 'Deneyim' },
@@ -81,47 +93,84 @@ export const ui = {
   },
 };
 
-/* ---------- Projects ---------- */
-export const featuredProject = {
-  name: 'Cibik',
-  label: { en: 'Hardware + software · 2025 —', tr: 'Donanım + yazılım · 2025 —' },
-  description: {
-    en: 'A platform that teaches people to grow plants. Sensor-equipped devices send measurements over MQTT; the event-driven .NET 9 backend I wrote processes that data and carries it to the mobile app and an AI assistant.',
-    tr: 'Bitki yetiştirmeyi öğreten bir platform. Sensörlü cihazlar MQTT ile ölçüm gönderiyor; .NET 9 ile yazdığım olay güdümlü backend bu veriyi işleyip mobil uygulamaya ve yapay zekâ asistanına taşıyor.',
-  },
-  role: { en: 'Backend architecture and development.', tr: 'Backend mimarisi ve geliştirme.' },
-  stack: ['.NET 9', 'MQTT', 'RabbitMQ', 'PostgreSQL', 'OpenAI'],
-};
-
-// accent: highlights the label. planned: shows a dashed "coming next" card.
+/* ---------- Projects ----------
+ * color: card background (white text sits on it). planned: dashed "coming next" card.
+ * Optional per project: image (import a screenshot), link, github.
+ */
 export const projects = [
   {
-    name: { en: 'Smart plant monitoring system', tr: 'Akıllı bitki izleme sistemi' },
-    label: { en: 'Hardware + software', tr: 'Donanım + yazılım' },
-    accent: true,
+    name: 'Cibik',
+    color: '#1d3b2c',
+    tags: [
+      { en: 'Hardware + software', tr: 'Donanım + yazılım' },
+      { en: 'Er Eğitim', tr: 'Er Eğitim' },
+      { en: '2025 —', tr: '2025 —' },
+    ],
+    description: {
+      en: 'A platform that teaches people to grow plants. Sensor-equipped devices send measurements over MQTT; the event-driven .NET 9 backend I wrote processes that data and carries it to the mobile app and an AI assistant.',
+      tr: 'Bitki yetiştirmeyi öğreten bir platform. Sensörlü cihazlar MQTT ile ölçüm gönderiyor; .NET 9 ile yazdığım olay güdümlü backend bu veriyi işleyip mobil uygulamaya ve yapay zekâ asistanına taşıyor.',
+    },
+    role: { en: 'Backend architecture and development', tr: 'Backend mimarisi ve geliştirme' },
+    stack: ['.NET 9', 'MQTT', 'RabbitMQ', 'PostgreSQL', 'OpenAI'],
+  },
+  {
+    name: { en: 'Smart plant monitoring', tr: 'Akıllı bitki izleme' },
+    color: '#262c40',
+    tags: [
+      { en: 'Hardware + software', tr: 'Donanım + yazılım' },
+      { en: 'IoT', tr: 'IoT' },
+    ],
     description: {
       en: "An IoT project that collects sensor data, sends it as telemetry and tracks the plant's condition.",
       tr: 'Sensör verisini toplayıp telemetri olarak gönderen, bitkinin durumunu izleyen bir IoT projesi.',
     },
+    stack: ['Sensors', 'MQTT', 'Telemetry'],
   },
   {
-    name: { en: 'Truth or Dare AI', tr: 'Truth or Dare AI' },
-    label: { en: 'Mobile app', tr: 'Mobil uygulama' },
+    name: 'Truth or Dare AI',
+    color: '#45203a',
+    tags: [
+      { en: 'Live', tr: 'Yayında' },
+      { en: 'Play Store', tr: 'Play Store' },
+    ],
     description: {
-      en: 'An app that generates prompts with AI, with a subscription system, live on the Play Store.',
-      tr: "Soruları yapay zekâyla üreten, abonelik sistemi olan ve Play Store'da yayında olan bir uygulama.",
+      en: 'A mobile app that generates prompts with AI, with sign-in and a subscription system, published on the Play Store.',
+      tr: "Soruları yapay zekâyla üreten, giriş ve abonelik sistemi olan, Play Store'da yayınlanmış bir mobil uygulama.",
     },
+    stack: ['Firebase', 'RevenueCat', 'Adapty', 'AI'],
+  },
+  {
+    name: 'PromptSharper',
+    color: '#3a321d',
+    tags: [
+      { en: 'Software', tr: 'Yazılım' },
+      { en: 'LLM', tr: 'LLM' },
+    ],
+    description: {
+      en: 'A tool for crafting, refining and structuring prompts for LLM workflows.',
+      tr: 'LLM iş akışları için prompt oluşturma, iyileştirme ve yapılandırma aracı.',
+    },
+    stack: ['LLM', 'Prompt engineering'],
   },
   {
     name: { en: 'Embedded DSP project', tr: 'Gömülü DSP projesi' },
-    label: { en: 'Embedded · DSP — coming next', tr: 'Gömülü · DSP — sırada' },
-    accent: true,
     planned: true,
+    tags: [{ en: 'Coming next', tr: 'Sırada' }],
     description: {
       en: 'Real-time signal processing on a microcontroller, published together with its measurements.',
       tr: 'Mikrodenetleyicide gerçek zamanlı sinyal işleme; ölçüm sonuçlarıyla birlikte yayınlanacak.',
     },
+    stack: ['C/C++', 'FIR / IIR', 'FFT'],
   },
+];
+
+/* ---------- Proof strip ----------
+ * Only real numbers. Add e.g. the number of devices connected to Cibik.
+ */
+export const proof = [
+  { value: '1', label: { en: 'app live on the Play Store', tr: "Play Store'da yayında uygulama" } },
+  { value: '2', label: { en: 'companies worked with', tr: 'şirkette deneyim' } },
+  { value: '2025', label: { en: 'co-founded Er Eğitim', tr: "Er Eğitim'i kurduk" } },
 ];
 
 /* ---------- Experience ---------- */
@@ -141,5 +190,33 @@ export const experiences = [
       en: 'A Node.js REST API and MongoDB data model for a clothing e-commerce site.',
       tr: 'Bir giyim e-ticaret sitesi için Node.js REST API ve MongoDB veri modeli.',
     },
+  },
+];
+
+/* ---------- 3D model credits (required by CC BY) ---------- */
+export const credits = [
+  {
+    title: 'TDS-420 Digital Oscilloscope',
+    url: 'https://sketchfab.com/3d-models/tds-420-digital-oscilloscope-4b0f7190d34545edaf6d5e535dfcc58c',
+    author: 'Marcos Silva',
+    authorUrl: 'https://sketchfab.com/marcosramone25',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  },
+  {
+    title: 'Arduino Breadboard - Low poly',
+    url: 'https://sketchfab.com/3d-models/arduino-breadboard-low-poly-497ee275a25e4166b98c7be3105b4ad9',
+    author: 'Matys',
+    authorUrl: 'https://sketchfab.com/Matysino',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  },
+  {
+    title: 'Curved Monitor',
+    url: 'https://sketchfab.com/3d-models/curved-monitor-5aeacd0cc5f649a4b92ce90bca6917e7',
+    author: 'Arnau Rocher Alcayde',
+    authorUrl: 'https://sketchfab.com/ArnauRocherAlcayde',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
   },
 ];

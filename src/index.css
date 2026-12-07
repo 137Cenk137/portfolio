@@ -1,33 +1,61 @@
 @import "tailwindcss";
 
-@theme {
+/* Theme tokens: dark is the default, [data-theme="light"] overrides. */
+:root {
+  --ground: #121212;
+  --surface: #1a1a19;
+  --surface-2: #232322;
+  --line: #262624;
+  --line-2: #2c2c2a;
+  --line-3: #3a3a37;
+  --ink: #ededE8;
+  --body: #d6d6d0;
+  --muted: #a3a39c;
+  --accent: #9ad7b0;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --ground: #f5f5f2;
+  --surface: #ffffff;
+  --surface-2: #ececE7;
+  --line: #e2e2dc;
+  --line-2: #dcdcd5;
+  --line-3: #c9c9c1;
+  --ink: #141414;
+  --body: #2e2e2b;
+  --muted: #5e5e58;
+  --accent: #1b6b45;
+  color-scheme: light;
+}
+
+@theme inline {
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-ground: #121212;
-  --color-surface: #1a1a19;
-  --color-surface-2: #232322;
-  --color-line: #262624;
-  --color-line-2: #2c2c2a;
-  --color-line-3: #3a3a37;
-  --color-ink: #ededE8;
-  --color-body: #d6d6d0;
-  --color-muted: #a3a39c;
-  --color-accent: #9ad7b0;
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-line-3: var(--line-3);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
 }
 
 html {
-  scroll-behavior: smooth;
-  background-color: var(--color-ground);
-  color-scheme: dark;
+  background-color: var(--ground);
 }
 
 body {
   @apply bg-ground font-sans text-ink antialiased;
+  transition: background-color 0.2s ease;
 }
 
 ::selection {
-  @apply bg-accent/30 text-white;
+  @apply bg-accent/30;
 }
 
 a:focus-visible,
@@ -35,8 +63,31 @@ button:focus-visible {
   @apply rounded-sm outline-2 outline-offset-4 outline-accent;
 }
 
+/* Underline that grows on hover, used by the hero corner links */
+.corner-link {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-size: 30% 2px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.25s ease;
+}
+.corner-link:hover {
+  background-size: 100% 2px;
+}
+
+@keyframes nudge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+.nudge {
+  animation: nudge 1.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  .nudge {
+    animation: none;
+  }
+  .corner-link {
+    transition: none;
   }
 }

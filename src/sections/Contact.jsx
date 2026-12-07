@@ -1,6 +1,6 @@
 import ProfileLinks from '../components/site/ProfileLinks';
 import { pick, useLanguage } from '../i18n/LanguageContext';
-import { profile, ui } from '../i18n/content';
+import { credits, profile, ui } from '../i18n/content';
 
 export default function Contact() {
   const { lang } = useLanguage();
@@ -20,6 +20,27 @@ export default function Contact() {
           </span>
           <ProfileLinks />
         </div>
+        {credits.length > 0 && (
+          <p className="-mt-10 text-xs text-muted">
+            3D model:{' '}
+            {credits.map((c, i) => (
+              <span key={c.url}>
+                {i > 0 && ' · '}
+                <a href={c.url} target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-ink hover:underline">
+                  “{c.title}”
+                </a>{' '}
+                {lang === 'tr' ? '—' : 'by'}{' '}
+                <a href={c.authorUrl} target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-ink hover:underline">
+                  {c.author}
+                </a>
+                ,{' '}
+                <a href={c.licenseUrl} target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-ink hover:underline">
+                  {c.license}
+                </a>
+              </span>
+            ))}
+          </p>
+        )}
       </div>
     </footer>
   );
