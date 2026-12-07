@@ -1,0 +1,145 @@
+/* ---------- Profile ----------
+ * Fill these in. Anything left empty is hidden on the site.
+ */
+export const profile = {
+  name: 'Cenk Kıran',
+  email: 'cenk33m@gmail.com',
+  github: '',
+  linkedin: '',
+  cv: '', // e.g. '/cenk-kiran-cv.pdf' (put the file in /public)
+  city: '',
+  age: 21,
+  university: '', // e.g. 'Orta Doğu Teknik Üniversitesi'
+  year: { en: '', tr: '' }, // e.g. { en: '3rd year', tr: '3. sınıf' }
+  lookingFor: { en: '', tr: '' }, // e.g. { en: 'Internship — embedded systems, DSP', tr: 'Staj — gömülü sistemler, DSP' }
+};
+
+/* ---------- UI text ---------- */
+export const ui = {
+  nav: {
+    about: { en: 'About', tr: 'Hakkımda' },
+    projects: { en: 'Projects', tr: 'Projeler' },
+    experience: { en: 'Experience', tr: 'Deneyim' },
+    contact: { en: 'Contact', tr: 'İletişim' },
+  },
+  hero: {
+    hello: { en: "Hi, I'm Cenk.", tr: 'Merhaba, ben Cenk.' },
+    intro: {
+      en: "I study Electrical & Electronics Engineering and I build software. I'm one of the co-founders of Er Eğitim, where I write the backend of a learning platform that works with sensor-equipped devices.",
+      tr: "Elektrik-elektronik mühendisliği okuyorum ve yazılım geliştiriyorum. Er Eğitim'in kurucu ortaklarından biriyim; orada sensörlü cihazlarla çalışan bir eğitim platformunun backend'ini yazıyorum.",
+    },
+    focus: {
+      en: "What interests me most today is where embedded systems meet signal processing: making sense of the data a device collects while it's still inside the device.",
+      tr: 'Bugün en çok ilgilendiğim şey gömülü sistemlerle sinyal işlemenin buluştuğu yer: bir cihazın topladığı veriyi, daha cihazın içindeyken anlamlı hâle getirmek.',
+    },
+    contact: { en: 'Get in touch', tr: 'Benimle iletişime geç' },
+    cv: { en: 'Download CV', tr: "CV'yi indir" },
+    age: { en: 'years old', tr: 'yaşında' },
+    photoAlt: { en: 'Portrait of Cenk Kıran', tr: 'Cenk Kıran portresi' },
+  },
+  about: {
+    title: { en: 'About', tr: 'Hakkımda' },
+    paragraphs: [
+      {
+        en: "While studying engineering, I took software just as seriously. I've built web and mobile apps, set up and run my own servers, and shipped an app to the Play Store. I like taking an idea all the way from the first sketch to production.",
+        tr: "Mühendislik okurken yazılıma da aynı ciddiyetle başladım. Web ve mobil uygulamalar yazdım, sunucularımı kendim kurdum, bir uygulamayı Play Store'da yayına aldım. Bir fikri baştan sona, canlıya çıkana kadar götürmeyi seviyorum.",
+      },
+      {
+        en: 'At Er Eğitim the two sides finally came together. In Cibik, devices send measurements and the system I wrote receives, processes and delivers that data to users. That project showed me that working on the boundary between hardware and software is what I enjoy most.',
+        tr: "Er Eğitim'de bu iki taraf ilk kez gerçekten birleşti. Cibik'te cihazlar ölçüm gönderiyor, benim yazdığım sistem bu veriyi alıp işliyor ve kullanıcıya ulaştırıyor. Bu projede donanımla yazılımın arasındaki sınırda çalışmanın bana en çok keyif veren şey olduğunu fark ettim.",
+      },
+      {
+        en: "Now I'm moving toward the hardware side of that boundary: embedded firmware, digital filters, FFT and real-time signal processing. My goal is to become an engineer who can process a signal right where it's first captured.",
+        tr: 'Şimdi bu sınırın donanım tarafına doğru ilerliyorum: gömülü firmware, sayısal filtreler, FFT ve gerçek zamanlı sinyal işleme. Hedefim, sinyali ilk dokunduğu yerde işleyebilen bir mühendis olmak.',
+      },
+    ],
+    studying: { en: 'Studying', tr: 'Okuyorum' },
+    degree: { en: 'Electrical & Electronics Eng.', tr: 'Elektrik-Elektronik Müh.' },
+    working: { en: 'Working', tr: 'Çalışıyorum' },
+    workingValue: { en: 'Co-founder, Er Eğitim', tr: 'Kurucu ortak, Er Eğitim' },
+    learning: { en: 'Learning', tr: 'Öğreniyorum' },
+    learningValue: { en: 'Embedded systems, DSP, FPGA', tr: 'Gömülü sistemler, DSP, FPGA' },
+    looking: { en: 'Looking for', tr: 'Arıyorum' },
+  },
+  projects: {
+    title: { en: "What I've worked on", tr: 'Üzerinde çalıştıklarım' },
+    allOnGithub: { en: 'All on GitHub →', tr: "Tümü GitHub'da →" },
+    role: { en: 'My role', tr: 'Rolüm' },
+  },
+  experience: {
+    title: { en: 'Experience', tr: 'Deneyim' },
+    tools: {
+      en: 'Tools I use: C/C++, C#/.NET, TypeScript, React, Flutter, PostgreSQL, Docker, Linux, MQTT. From coursework: circuit analysis, analog and digital electronics, signals and systems, control.',
+      tr: 'Kullandığım araçlar: C/C++, C#/.NET, TypeScript, React, Flutter, PostgreSQL, Docker, Linux, MQTT. Derslerden: devre analizi, analog/sayısal elektronik, sinyaller ve sistemler, kontrol.',
+    },
+  },
+  contact: {
+    title: {
+      en: 'Write to me about an internship, a project, or just a question.',
+      tr: 'Bir staj, bir proje ya da sadece bir soru için yazabilirsin.',
+    },
+  },
+};
+
+/* ---------- Projects ---------- */
+export const featuredProject = {
+  name: 'Cibik',
+  label: { en: 'Hardware + software · 2025 —', tr: 'Donanım + yazılım · 2025 —' },
+  description: {
+    en: 'A platform that teaches people to grow plants. Sensor-equipped devices send measurements over MQTT; the event-driven .NET 9 backend I wrote processes that data and carries it to the mobile app and an AI assistant.',
+    tr: 'Bitki yetiştirmeyi öğreten bir platform. Sensörlü cihazlar MQTT ile ölçüm gönderiyor; .NET 9 ile yazdığım olay güdümlü backend bu veriyi işleyip mobil uygulamaya ve yapay zekâ asistanına taşıyor.',
+  },
+  role: { en: 'Backend architecture and development.', tr: 'Backend mimarisi ve geliştirme.' },
+  stack: ['.NET 9', 'MQTT', 'RabbitMQ', 'PostgreSQL', 'OpenAI'],
+};
+
+// accent: highlights the label. planned: shows a dashed "coming next" card.
+export const projects = [
+  {
+    name: { en: 'Smart plant monitoring system', tr: 'Akıllı bitki izleme sistemi' },
+    label: { en: 'Hardware + software', tr: 'Donanım + yazılım' },
+    accent: true,
+    description: {
+      en: "An IoT project that collects sensor data, sends it as telemetry and tracks the plant's condition.",
+      tr: 'Sensör verisini toplayıp telemetri olarak gönderen, bitkinin durumunu izleyen bir IoT projesi.',
+    },
+  },
+  {
+    name: { en: 'Truth or Dare AI', tr: 'Truth or Dare AI' },
+    label: { en: 'Mobile app', tr: 'Mobil uygulama' },
+    description: {
+      en: 'An app that generates prompts with AI, with a subscription system, live on the Play Store.',
+      tr: "Soruları yapay zekâyla üreten, abonelik sistemi olan ve Play Store'da yayında olan bir uygulama.",
+    },
+  },
+  {
+    name: { en: 'Embedded DSP project', tr: 'Gömülü DSP projesi' },
+    label: { en: 'Embedded · DSP — coming next', tr: 'Gömülü · DSP — sırada' },
+    accent: true,
+    planned: true,
+    description: {
+      en: 'Real-time signal processing on a microcontroller, published together with its measurements.',
+      tr: 'Mikrodenetleyicide gerçek zamanlı sinyal işleme; ölçüm sonuçlarıyla birlikte yayınlanacak.',
+    },
+  },
+];
+
+/* ---------- Experience ---------- */
+export const experiences = [
+  {
+    date: { en: 'Mar 2025 — present', tr: 'Mart 2025 — bugün' },
+    title: { en: 'Co-founder & full-stack developer · Er Eğitim', tr: 'Kurucu ortak & full-stack geliştirici · Er Eğitim' },
+    description: {
+      en: "I design and build Cibik's backend: MQTT telemetry from devices, event-driven workflows with RabbitMQ, subscriptions and an AI assistant.",
+      tr: "Cibik'in backend'ini tasarlayıp geliştiriyorum: cihazlardan gelen MQTT telemetrisi, RabbitMQ ile olay güdümlü akışlar, abonelikler ve yapay zekâ asistanı.",
+    },
+  },
+  {
+    date: { en: 'Jan — Feb 2025', tr: 'Ocak — Şubat 2025' },
+    title: { en: 'Backend developer · Hashked', tr: 'Backend geliştirici · Hashked' },
+    description: {
+      en: 'A Node.js REST API and MongoDB data model for a clothing e-commerce site.',
+      tr: 'Bir giyim e-ticaret sitesi için Node.js REST API ve MongoDB veri modeli.',
+    },
+  },
+];

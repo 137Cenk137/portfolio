@@ -1,21 +1,22 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { Navbar } from './components';
-import { Home, About, Contact, Projects } from './pages';
+import LanguageProvider from './i18n/LanguageProvider';
+import Header from './sections/Header';
+import Hero from './sections/Hero';
+import About from './sections/About';
+import Projects from './sections/Projects';
+import Experience from './sections/Experience';
+import Contact from './sections/Contact';
 
-const App = () => {
+export default function App() {
   return (
-    <main className="bg-slate-300/20 h-[100vh]. ">
-    <Router>
-      <Navbar />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/projects" element={<Projects />} />
-      </Routes>
-    </Router>
-    </main>
+    <LanguageProvider>
+      <Header />
+      <main>
+        <Hero />
+        <About />
+        <Projects />
+        <Experience />
+      </main>
+      <Contact />
+    </LanguageProvider>
   );
 }
-export default App;
