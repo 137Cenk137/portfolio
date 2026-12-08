@@ -4,9 +4,9 @@ import { ContactShadows, RoundedBox, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 
 /*
- * A stylised electronics workbench built from primitives:
- * oscilloscope (raw vs. filtered signal), dev board, breadboard,
- * laptop and a plant with a sensor (a nod to Cibik).
+ * Two tables: a lab bench (oscilloscope, bench supply, multimeter, circuit)
+ * and a computer desk (curved + portrait monitors, keyboard, MacBook).
+ * Models live in public/models (originals in models-src/), credits in content.js.
  */
 
 const reducedMotion =
@@ -250,6 +250,9 @@ function ModelProp({ url, width, baseRotation = NO_ROTATION, customize, ...props
 
 const NO_ROTATION = [0, 0, 0];
 const MONITOR_ROTATION = [0, -Math.PI / 2, 0];
+const DESK_ROTATION = [0, Math.PI / 2, 0];
+const KEYBOARD_ROTATION = [0, 0, 0];
+const PSU_ROTATION = [0, -Math.PI / 2, 0];
 
 const CODE_COLORS = ['#7ee0a5', '#8a93a6', '#8a93a6', '#f2c14e', '#8a93a6', '#9db8f2'];
 
@@ -349,6 +352,31 @@ function customizeMonitor(model) {
       geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
       o.geometry = geo;
       o.material = new THREE.MeshBasicMaterial({ map: getCodeTexture(), toneMapped: false });
+    }
+  });
+}
+
+/* MacBook screen: drop a screenshot at src/assets/mac-screen.(png|jpg|jpeg|webp)
+ * and it replaces the wallpaper. Without one the model's own wallpaper stays. */
+const macScreens = import.meta.glob('../assets/mac-screen.{png,jpg,jpeg,webp}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+const MAC_SCREENSHOT = Object.values(macScreens)[0] ?? null;
+
+function customizeMacbook(model) {
+  if (!MAC_SCREENSHOT) return;
+  const texture = new THREE.TextureLoader().load(MAC_SCREENSHOT);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.flipY = false; // glTF UV convention
+  model.traverse((o) => {
+    if (o.isMesh && o.material?.emissiveMap) {
+      o.material = o.material.clone();
+      o.material.map = texture;
+      o.material.emissiveMap = texture;
+      o.material.emissive = new THREE.Color('#ffffff');
+      o.material.emissiveIntensity = 1;
     }
   });
 }
@@ -537,24 +565,106 @@ function Plant(props) {
 
 /* ---------- Table + rig ---------- */
 
-function Table() {
+/** Code-drawn table. Top surface at y = 0.05, feet at y = FLOOR. */
+const FLOOR = -1.665;
+function Table({ width = 2.8, depth = 1.4, ...props }) {
+  const legH = 0.0 - FLOOR;
+  const lx = width / 2 - 0.12;
+  const lz = depth / 2 - 0.12;
   const legs = [
-    [-1.95, -0.8],
-    [1.95, -0.8],
-    [-1.95, 0.8],
-    [1.95, 0.8],
+    [-lx, -lz],
+    [lx, -lz],
+    [-lx, lz],
+    [lx, lz],
   ];
   return (
-    <group>
-      <RoundedBox args={[4.2, 0.1, 1.8]} radius={0.02} smoothness={2} receiveShadow castShadow>
+    <group {...props}>
+      <RoundedBox args={[width, 0.1, depth]} radius={0.02} smoothness={2} receiveShadow castShadow>
         <meshStandardMaterial color={C.table} roughness={0.75} />
       </RoundedBox>
       {legs.map(([x, z]) => (
-        <mesh key={`${x}${z}`} position={[x, -0.65, z]} castShadow>
-          <boxGeometry args={[0.07, 1.2, 0.07]} />
+        <mesh key={`${x}${z}`} position={[x, FLOOR + legH / 2, z]} castShadow>
+          <boxGeometry args={[0.07, legH, 0.07]} />
           <meshStandardMaterial color={C.leg} roughness={0.5} />
         </mesh>
       ))}
+    </group>
+  );
+}
+
+/* ---------- Layout ----------
+ * Left: a small lab bench (oscilloscope, power supply, multimeter, circuit).
+ * Right: the computer desk (monitors, keyboard, MacBook).
+ * Each group's origin is its table top centre; top surface at y = 0.05.
+ */
+const SCENE_SCALE = 0.8;
+const SCOPE_FALLBACK = <Oscilloscope position={[-0.75, 0.25, -0.2]} rotation={[0, 0.2, 0]} />;
+
+function LabBench(props) {
+  return (
+    <group {...props}>
+      <Table width={2.8} depth={1.4} />
+      <pointLight position={[-0.75, 0.8, 0.9]} color="#7ee0a5" intensity={1.2} distance={2.4} />
+      <ModelBoundary fallback={SCOPE_FALLBACK}>
+        <Suspense fallback={SCOPE_FALLBACK}>
+          <ModelOscilloscope position={[-0.72, 0.05, -0.22]} rotation={[0, 0.2, 0]} />
+        </Suspense>
+      </ModelBoundary>
+      <Prop url="/models/power-supply-unit.glb" baseRotation={PSU_ROTATION} width={0.45} position={[0.4, 0.05, -0.27]} rotation={[0, -0.12, 0]} />
+      <Prop url="/models/multimeter.glb" width={0.26} position={[1.08, 0.05, 0.22]} rotation={[0, -0.35, 0]} />
+      <Plant position={[1.1, 0.05, -0.42]} scale={1.0} />
+
+      {/* the circuit */}
+      <DevBoard position={[-0.62, 0.07, 0.42]} rotation={[0, -0.1, 0]} />
+      <Prop
+        url="/models/arduino-breadboard.glb"
+        width={0.8}
+        position={[0.22, 0.05, 0.4]}
+        fallback={<Breadboard position={[0.22, 0.08, 0.4]} />}
+      />
+      <BlinkingLed position={[0.46, 0.125, 0.4]} />
+      {/* probe cable: scope → dev board */}
+      <Wire points={[[-0.98, 0.14, 0.16], [-0.95, 0.1, 0.36], [-0.86, 0.1, 0.46], [-0.78, 0.12, 0.42]]} color={C.raw} />
+      {/* jumper wires: dev board → breadboard */}
+      <Wire points={[[-0.45, 0.11, 0.54], [-0.27, 0.28, 0.55], [-0.08, 0.12, 0.47]]} color="#d94a3c" radius={0.008} />
+      <Wire points={[[-0.43, 0.11, 0.3], [-0.25, 0.25, 0.3], [-0.06, 0.12, 0.33]]} color="#3c7bd9" radius={0.008} />
+      {/* bench supply leads → breadboard rails */}
+      <Wire points={[[0.5, 0.1, 0.2], [0.56, 0.16, 0.26], [0.58, 0.11, 0.31]]} color="#d94a3c" radius={0.01} />
+      <Wire points={[[0.42, 0.1, 0.2], [0.48, 0.15, 0.27], [0.52, 0.11, 0.31]]} color="#222222" radius={0.01} />
+      {/* multimeter probes → circuit */}
+      <Wire points={[[1.0, 0.07, 0.05], [0.85, 0.2, 0.25], [0.6, 0.12, 0.5]]} color="#d94a3c" radius={0.006} />
+      <Wire points={[[1.04, 0.07, 0.05], [0.9, 0.18, 0.35], [0.66, 0.12, 0.52]]} color="#222222" radius={0.006} />
+    </group>
+  );
+}
+
+function ComputerDesk(props) {
+  return (
+    <group {...props}>
+      <Prop
+        url="/models/computer-desk.glb"
+        baseRotation={DESK_ROTATION}
+        width={2.8}
+        position={[0, FLOOR, 0]}
+        fallback={<Table width={2.8} depth={1.4} />}
+      />
+      <Prop
+        url="/models/curved-monitor.glb"
+        baseRotation={MONITOR_ROTATION}
+        customize={customizeMonitor}
+        width={1.2}
+        position={[-0.05, 0.05, -0.38]}
+      />
+      <PortraitMonitor position={[0.98, 0.05, -0.3]} rotation={[0, -0.35, 0]} />
+      <Prop url="/models/gaming-keyboard.glb" baseRotation={KEYBOARD_ROTATION} width={0.8} position={[-0.05, 0.05, 0.3]} />
+      <Prop
+        url="/models/macbook.glb"
+        customize={customizeMacbook}
+        width={0.7}
+        position={[-0.95, 0.05, 0.12]}
+        rotation={[0, 0.25, 0]}
+        fallback={<Laptop position={[-0.95, 0.07, 0.12]} rotation={[0, 0.25, 0]} scale={0.7} />}
+      />
     </group>
   );
 }
@@ -591,46 +701,13 @@ export default function BenchScene({ active = true }) {
     >
       <ambientLight intensity={0.55} />
       <directionalLight position={[3, 5, 4]} intensity={1.6} castShadow shadow-mapSize={[1024, 1024]} />
-      <pointLight position={[-1.3, 0.6, 0.9]} color="#7ee0a5" intensity={1.2} distance={2.2} />
       <Rig>
-        <Table />
-        <ModelBoundary fallback={<Oscilloscope position={[-1.15, 0.45, -0.3]} rotation={[0, 0.18, 0]} />}>
-          <Suspense fallback={<Oscilloscope position={[-1.15, 0.45, -0.3]} rotation={[0, 0.18, 0]} />}>
-            <ModelOscilloscope position={[-1.15, 0.05, -0.3]} rotation={[0, 0.18, 0]} />
-          </Suspense>
-        </ModelBoundary>
-        <DevBoard position={[-0.35, 0.07, 0.48]} rotation={[0, -0.12, 0]} />
-        <Prop
-          url="/models/arduino-breadboard.glb"
-          width={0.9}
-          position={[0.25, 0.05, 0.42]}
-          fallback={<Breadboard position={[0.25, 0.08, 0.42]} />}
-        />
-        <BlinkingLed position={[0.52, 0.125, 0.42]} />
-        <Prop
-          url="/models/curved-monitor.glb"
-          baseRotation={MONITOR_ROTATION}
-          customize={customizeMonitor}
-          width={1.2}
-          position={[0.55, 0.05, -0.55]}
-          rotation={[0, -0.1, 0]}
-        />
-        <PortraitMonitor position={[1.82, 0.05, -0.6]} rotation={[0, -0.45, 0]} />
-        <Prop
-          url="/models/macbook.glb"
-          width={0.75}
-          position={[1.08, 0.05, 0.5]}
-          rotation={[0, -0.45, 0]}
-          fallback={<Laptop position={[1.3, 0.07, -0.05]} rotation={[0, -0.32, 0]} />}
-        />
-        <Plant position={[-0.3, 0.05, -0.55]} scale={1.15} />
-        {/* probe cable: scope → dev board */}
-        <Wire points={[[-0.8, 0.2, 0.06], [-0.72, 0.12, 0.34], [-0.55, 0.1, 0.5], [-0.42, 0.12, 0.42]]} color={C.raw} />
-        {/* jumper wires: dev board → breadboard */}
-        <Wire points={[[-0.2, 0.11, 0.6], [-0.05, 0.3, 0.6], [0.1, 0.12, 0.5]]} color="#d94a3c" radius={0.008} />
-        <Wire points={[[-0.18, 0.11, 0.36], [0.0, 0.26, 0.34], [0.2, 0.12, 0.36]]} color="#3c7bd9" radius={0.008} />
+        <group scale={SCENE_SCALE}>
+          <LabBench position={[-1.5, 0, 0]} />
+          <ComputerDesk position={[1.5, 0, 0]} />
+        </group>
       </Rig>
-      <ContactShadows position={[0, -1.25, 0]} scale={6.5} blur={2.8} opacity={0.35} far={1.5} />
+      <ContactShadows position={[0, FLOOR * SCENE_SCALE, 0]} scale={8} blur={2.8} opacity={0.35} far={1.5} />
     </Canvas>
   );
 }
