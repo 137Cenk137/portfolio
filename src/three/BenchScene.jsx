@@ -1,3 +1,5 @@
+'use client';
+
 import { Component, Suspense, useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, RoundedBox, useGLTF } from '@react-three/drei';
@@ -28,8 +30,6 @@ const C = {
   laptop: '#c3c7cd',
   laptopDark: '#2a2d33',
   display: '#0e1420',
-  pot: '#b5653f',
-  leaf: '#4f8f4a',
 };
 
 /* ---------- Oscilloscope ---------- */
@@ -212,7 +212,7 @@ class ModelBoundary extends Component {
  * scales it to `width` scene units, centres it on x/z and stands it on y = 0.
  * Pass module-level constants for baseRotation/customize so the clone is made once.
  */
-function ModelProp({ url, width, baseRotation = NO_ROTATION, customize, ...props }) {
+function ModelProp({ url, width, baseRotation = NO_ROTATION, stretch = NO_STRETCH, customize, ...props }) {
   const { scene } = useGLTF(url);
 
   const { holder, scale, offset } = useMemo(() => {
@@ -227,15 +227,19 @@ function ModelProp({ url, width, baseRotation = NO_ROTATION, customize, ...props
     const holder = new THREE.Group();
     holder.rotation.set(...baseRotation);
     holder.add(model);
-    holder.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(holder);
+    // Optional non-uniform stretch in scene axes, applied after the base rotation.
+    const outer = new THREE.Group();
+    outer.scale.set(...stretch);
+    outer.add(holder);
+    outer.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(outer);
     const size = box.getSize(new THREE.Vector3());
     return {
-      holder,
+      holder: outer,
       scale: width / size.x,
       offset: [-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2],
     };
-  }, [scene, baseRotation, width, customize]);
+  }, [scene, baseRotation, stretch, width, customize]);
 
   return (
     <group {...props}>
@@ -249,6 +253,7 @@ function ModelProp({ url, width, baseRotation = NO_ROTATION, customize, ...props
 }
 
 const NO_ROTATION = [0, 0, 0];
+const NO_STRETCH = [1, 1, 1];
 const MONITOR_ROTATION = [0, -Math.PI / 2, 0];
 const DESK_ROTATION = [0, Math.PI / 2, 0];
 const KEYBOARD_ROTATION = [0, 0, 0];
@@ -356,14 +361,9 @@ function customizeMonitor(model) {
   });
 }
 
-/* MacBook screen: drop a screenshot at src/assets/mac-screen.(png|jpg|jpeg|webp)
+/* MacBook screen: drop a screenshot at public/mac-screen.jpg
  * and it replaces the wallpaper. Without one the model's own wallpaper stays. */
-const macScreens = import.meta.glob('../assets/mac-screen.{png,jpg,jpeg,webp}', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-});
-const MAC_SCREENSHOT = Object.values(macScreens)[0] ?? null;
+const MAC_SCREENSHOT = '/mac-screen.jpg';
 
 function customizeMacbook(model) {
   if (!MAC_SCREENSHOT) return;
@@ -517,56 +517,11 @@ function Laptop(props) {
   );
 }
 
-/* ---------- Plant with sensor (Cibik) ---------- */
-
-function Plant(props) {
-  const leaves = useMemo(
-    () =>
-      Array.from({ length: 7 }).map((_, i) => {
-        const a = (i / 7) * Math.PI * 2;
-        return { a, tilt: 0.5 + (i % 3) * 0.15, h: 0.22 + (i % 2) * 0.06 };
-      }),
-    [],
-  );
-  return (
-    <group {...props}>
-      <mesh position={[0, 0.11, 0]} castShadow>
-        <cylinderGeometry args={[0.16, 0.12, 0.22, 24]} />
-        <meshStandardMaterial color={C.pot} roughness={0.8} />
-      </mesh>
-      <mesh position={[0, 0.215, 0]}>
-        <cylinderGeometry args={[0.15, 0.15, 0.01, 24]} />
-        <meshStandardMaterial color="#3b2a1e" roughness={1} />
-      </mesh>
-      {leaves.map((l, i) => (
-        <mesh
-          key={i}
-          position={[Math.cos(l.a) * 0.07, 0.22 + l.h / 2, Math.sin(l.a) * 0.07]}
-          rotation={[Math.sin(l.a) * l.tilt, 0, -Math.cos(l.a) * l.tilt]}
-          scale={[0.05, l.h, 0.025]}
-          castShadow
-        >
-          <sphereGeometry args={[1, 12, 12]} />
-          <meshStandardMaterial color={C.leaf} roughness={0.7} />
-        </mesh>
-      ))}
-      {/* soil sensor */}
-      <mesh position={[0.08, 0.3, 0.06]} rotation={[0, 0, -0.1]}>
-        <boxGeometry args={[0.04, 0.2, 0.008]} />
-        <meshStandardMaterial color={C.pcb} />
-      </mesh>
-      <mesh position={[0.09, 0.39, 0.064]}>
-        <sphereGeometry args={[0.008, 8, 8]} />
-        <meshStandardMaterial color="#7ee0a5" emissive="#7ee0a5" emissiveIntensity={2} />
-      </mesh>
-    </group>
-  );
-}
-
 /* ---------- Table + rig ---------- */
 
 /** Code-drawn table. Top surface at y = 0.05, feet at y = FLOOR. */
-const FLOOR = -1.665;
+// Desk height: the stretched desk model at DESK_WIDTH is 4.4 × 73.5 / 192 ≈ 1.684 tall.
+const FLOOR = -1.634;
 function Table({ width = 2.8, depth = 1.4, ...props }) {
   const legH = 0.0 - FLOOR;
   const lx = width / 2 - 0.12;
@@ -593,77 +548,73 @@ function Table({ width = 2.8, depth = 1.4, ...props }) {
 }
 
 /* ---------- Layout ----------
- * Left: a small lab bench (oscilloscope, power supply, multimeter, circuit).
- * Right: the computer desk (monitors, keyboard, MacBook).
- * Each group's origin is its table top centre; top surface at y = 0.05.
+ * One long desk: the lab corner on the left (oscilloscope, bench supply,
+ * multimeter, circuit), the computer on the right (monitors, keyboard, MacBook).
+ * Origin is the desk top centre; the top surface is at y = 0.05.
  */
-const SCENE_SCALE = 0.8;
-const SCOPE_FALLBACK = <Oscilloscope position={[-0.75, 0.25, -0.2]} rotation={[0, 0.2, 0]} />;
+const SCENE_SCALE = 0.95;
+const DESK_WIDTH = 4.4;
+const DESK_STRETCH = [1.6, 1, 1]; // the desk model is 120 cm wide: stretch it to fit both corners
+const SMALL_SCOPE = 0.62; // the oscilloscope at this fraction of its default size
+const SCOPE_FALLBACK = <Oscilloscope position={[-1.75, 0.18, -0.25]} rotation={[0, 0.25, 0]} scale={SMALL_SCOPE} />;
 
-function LabBench(props) {
+function Bench() {
   return (
-    <group {...props}>
-      <Table width={2.8} depth={1.4} />
-      <pointLight position={[-0.75, 0.8, 0.9]} color="#7ee0a5" intensity={1.2} distance={2.4} />
-      <ModelBoundary fallback={SCOPE_FALLBACK}>
-        <Suspense fallback={SCOPE_FALLBACK}>
-          <ModelOscilloscope position={[-0.72, 0.05, -0.22]} rotation={[0, 0.2, 0]} />
-        </Suspense>
-      </ModelBoundary>
-      <Prop url="/models/power-supply-unit.glb" baseRotation={PSU_ROTATION} width={0.45} position={[0.4, 0.05, -0.27]} rotation={[0, -0.12, 0]} />
-      <Prop url="/models/multimeter.glb" width={0.26} position={[1.08, 0.05, 0.22]} rotation={[0, -0.35, 0]} />
-      <Plant position={[1.1, 0.05, -0.42]} scale={1.0} />
-
-      {/* the circuit */}
-      <DevBoard position={[-0.62, 0.07, 0.42]} rotation={[0, -0.1, 0]} />
-      <Prop
-        url="/models/arduino-breadboard.glb"
-        width={0.8}
-        position={[0.22, 0.05, 0.4]}
-        fallback={<Breadboard position={[0.22, 0.08, 0.4]} />}
-      />
-      <BlinkingLed position={[0.46, 0.125, 0.4]} />
-      {/* probe cable: scope → dev board */}
-      <Wire points={[[-0.98, 0.14, 0.16], [-0.95, 0.1, 0.36], [-0.86, 0.1, 0.46], [-0.78, 0.12, 0.42]]} color={C.raw} />
-      {/* jumper wires: dev board → breadboard */}
-      <Wire points={[[-0.45, 0.11, 0.54], [-0.27, 0.28, 0.55], [-0.08, 0.12, 0.47]]} color="#d94a3c" radius={0.008} />
-      <Wire points={[[-0.43, 0.11, 0.3], [-0.25, 0.25, 0.3], [-0.06, 0.12, 0.33]]} color="#3c7bd9" radius={0.008} />
-      {/* bench supply leads → breadboard rails */}
-      <Wire points={[[0.5, 0.1, 0.2], [0.56, 0.16, 0.26], [0.58, 0.11, 0.31]]} color="#d94a3c" radius={0.01} />
-      <Wire points={[[0.42, 0.1, 0.2], [0.48, 0.15, 0.27], [0.52, 0.11, 0.31]]} color="#222222" radius={0.01} />
-      {/* multimeter probes → circuit */}
-      <Wire points={[[1.0, 0.07, 0.05], [0.85, 0.2, 0.25], [0.6, 0.12, 0.5]]} color="#d94a3c" radius={0.006} />
-      <Wire points={[[1.04, 0.07, 0.05], [0.9, 0.18, 0.35], [0.66, 0.12, 0.52]]} color="#222222" radius={0.006} />
-    </group>
-  );
-}
-
-function ComputerDesk(props) {
-  return (
-    <group {...props}>
+    <group>
       <Prop
         url="/models/computer-desk.glb"
         baseRotation={DESK_ROTATION}
-        width={2.8}
+        stretch={DESK_STRETCH}
+        width={DESK_WIDTH}
         position={[0, FLOOR, 0]}
-        fallback={<Table width={2.8} depth={1.4} />}
+        fallback={<Table width={DESK_WIDTH} depth={1.4} />}
       />
+
+      {/* lab corner */}
+      <ModelBoundary fallback={SCOPE_FALLBACK}>
+        <Suspense fallback={SCOPE_FALLBACK}>
+          <ModelOscilloscope position={[-1.72, 0.05, -0.25]} rotation={[0, 0.25, 0]} scale={SMALL_SCOPE} />
+        </Suspense>
+      </ModelBoundary>
+      <Prop url="/models/power-supply-unit.glb" baseRotation={PSU_ROTATION} width={0.3} position={[-1.0, 0.05, -0.3]} rotation={[0, 0.1, 0]} />
+      <DevBoard position={[-1.6, 0.07, 0.4]} rotation={[0, -0.08, 0]} scale={0.8} />
+      <Prop
+        url="/models/arduino-breadboard.glb"
+        width={0.62}
+        position={[-0.9, 0.05, 0.4]}
+        fallback={<Breadboard position={[-0.9, 0.08, 0.4]} scale={0.7} />}
+      />
+      <BlinkingLed position={[-0.72, 0.115, 0.4]} />
+      <Prop url="/models/multimeter.glb" width={0.2} position={[-0.38, 0.05, 0.28]} rotation={[0, -0.3, 0]} />
+      {/* probe cable: scope → dev board */}
+      <Wire points={[[-1.9, 0.1, 0.0], [-1.88, 0.08, 0.25], [-1.78, 0.09, 0.4], [-1.72, 0.11, 0.38]]} color={C.raw} radius={0.01} />
+      {/* jumper wires: dev board → breadboard */}
+      <Wire points={[[-1.45, 0.1, 0.5], [-1.3, 0.22, 0.5], [-1.15, 0.11, 0.46]]} color="#d94a3c" radius={0.007} />
+      <Wire points={[[-1.44, 0.1, 0.31], [-1.3, 0.2, 0.31], [-1.14, 0.11, 0.34]]} color="#3c7bd9" radius={0.007} />
+      {/* bench supply leads → breadboard rails */}
+      <Wire points={[[-0.95, 0.08, 0.02], [-0.85, 0.16, 0.16], [-0.68, 0.1, 0.3]]} color="#d94a3c" radius={0.008} />
+      <Wire points={[[-1.02, 0.08, 0.02], [-0.92, 0.14, 0.18], [-0.74, 0.1, 0.3]]} color="#222222" radius={0.008} />
+      {/* multimeter probes → circuit */}
+      <Wire points={[[-0.42, 0.06, 0.14], [-0.5, 0.16, 0.36], [-0.66, 0.1, 0.5]]} color="#d94a3c" radius={0.005} />
+      <Wire points={[[-0.38, 0.06, 0.14], [-0.47, 0.14, 0.42], [-0.62, 0.1, 0.52]]} color="#222222" radius={0.005} />
+
+      {/* computer corner */}
       <Prop
         url="/models/curved-monitor.glb"
         baseRotation={MONITOR_ROTATION}
         customize={customizeMonitor}
-        width={1.2}
-        position={[-0.05, 0.05, -0.38]}
+        width={1.1}
+        position={[0.45, 0.05, -0.38]}
       />
-      <PortraitMonitor position={[0.98, 0.05, -0.3]} rotation={[0, -0.35, 0]} />
-      <Prop url="/models/gaming-keyboard.glb" baseRotation={KEYBOARD_ROTATION} width={0.8} position={[-0.05, 0.05, 0.3]} />
+      <PortraitMonitor position={[1.75, 0.05, -0.35]} rotation={[0, -0.35, 0]} />
+      <Prop url="/models/gaming-keyboard.glb" baseRotation={KEYBOARD_ROTATION} width={0.75} position={[0.45, 0.05, 0.3]} />
       <Prop
         url="/models/macbook.glb"
         customize={customizeMacbook}
-        width={0.7}
-        position={[-0.95, 0.05, 0.12]}
-        rotation={[0, 0.25, 0]}
-        fallback={<Laptop position={[-0.95, 0.07, 0.12]} rotation={[0, 0.25, 0]} scale={0.7} />}
+        width={0.62}
+        position={[1.3, 0.05, 0.25]}
+        rotation={[0, -0.2, 0]}
+        fallback={<Laptop position={[1.3, 0.07, 0.25]} rotation={[0, -0.2, 0]} scale={0.62} />}
       />
     </group>
   );
@@ -676,7 +627,7 @@ function Rig({ children }) {
   useEffect(() => {
     const aspect = size.width / size.height;
     camera.position.set(0, 2.1, Math.max(5, 8.6 / aspect));
-    camera.lookAt(0, -0.22, 0);
+    camera.lookAt(0, -0.4, 0);
   }, [camera, size]);
 
   useFrame(({ pointer }, delta) => {
@@ -689,6 +640,54 @@ function Rig({ children }) {
   return <group ref={group}>{children}</group>;
 }
 
+/* ---------- Lighting ----------
+ * Coloured ambient (blue sky / violet bounce), two aimed spots (warm key on
+ * the lab corner, cool key on the computer corner) and a monitor bias glow.
+ * decay = 0 keeps intensities predictable at this scene scale.
+ */
+function Spot({ target, ...props }) {
+  const light = useRef();
+  const aim = useMemo(() => new THREE.Object3D(), []);
+  useEffect(() => {
+    aim.position.set(...target);
+    if (light.current) light.current.target = aim;
+  }, [aim, target]);
+  return (
+    <>
+      <primitive object={aim} />
+      <spotLight ref={light} decay={0} penumbra={0.7} {...props} />
+    </>
+  );
+}
+
+const LAB_SPOT_TARGET = [-1.2, 0.05, 0.1];
+const DESK_SPOT_TARGET = [1.0, 0.05, 0.0];
+
+function Lights() {
+  return (
+    <>
+      <hemisphereLight args={['#6f8cff', '#7a3dff', 0.55]} />
+      <ambientLight color="#ffffff" intensity={0.12} />
+      <Spot
+        position={[-1.6, 2.6, 1.6]}
+        target={LAB_SPOT_TARGET}
+        color="#ffd9a8"
+        intensity={3.4}
+        angle={0.42}
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+        shadow-bias={-0.0005}
+      />
+      <Spot position={[1.6, 2.8, 1.4]} target={DESK_SPOT_TARGET} color="#a9d6ff" intensity={2.8} angle={0.5} castShadow />
+      {/* bias light behind the monitors */}
+      <pointLight position={[0.45, 0.45, -0.75]} color="#c04dff" intensity={1.6} distance={1.6} decay={0} />
+      <pointLight position={[1.75, 0.6, -0.7]} color="#2fd3ff" intensity={1.1} distance={1.2} decay={0} />
+      {/* scope screen glow */}
+      <pointLight position={[-1.75, 0.45, 0.6]} color="#7ee0a5" intensity={0.6} distance={1.2} decay={0} />
+    </>
+  );
+}
+
 export default function BenchScene({ active = true }) {
   return (
     <Canvas
@@ -699,12 +698,10 @@ export default function BenchScene({ active = true }) {
       gl={{ antialias: true, alpha: true }}
       aria-hidden="true"
     >
-      <ambientLight intensity={0.55} />
-      <directionalLight position={[3, 5, 4]} intensity={1.6} castShadow shadow-mapSize={[1024, 1024]} />
       <Rig>
         <group scale={SCENE_SCALE}>
-          <LabBench position={[-1.5, 0, 0]} />
-          <ComputerDesk position={[1.5, 0, 0]} />
+          <Lights />
+          <Bench />
         </group>
       </Rig>
       <ContactShadows position={[0, FLOOR * SCENE_SCALE, 0]} scale={8} blur={2.8} opacity={0.35} far={1.5} />

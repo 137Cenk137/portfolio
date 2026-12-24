@@ -1,27 +1,30 @@
-import ProfileLinks from '../components/site/ProfileLinks';
-import { pick, useLanguage } from '../i18n/LanguageContext';
-import { credits, profile, ui } from '../i18n/content';
+'use client';
 
-export default function Contact() {
+import Link from 'next/link';
+import ProfileLinks from '@/components/site/ProfileLinks';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { credits, profile } from '@/i18n/content';
+import { localizedPath } from '@/lib/site';
+
+export default function Footer() {
   const { lang } = useLanguage();
 
   return (
-    <footer id="iletisim" className="scroll-mt-16 border-t border-line">
-      <div className="mx-auto flex max-w-[1080px] flex-col gap-14 px-6 pb-10 pt-24 sm:px-8">
-        <div className="flex max-w-[720px] flex-col gap-[18px]">
-          <h2 className="text-[32px] font-semibold leading-[1.2] tracking-[-0.02em] sm:text-[40px]">{pick(ui.contact.title, lang)}</h2>
-          <a href={`mailto:${profile.email}`} className="self-start break-all text-[22px] text-accent underline underline-offset-[6px] hover:text-ink">
-            {profile.email}
-          </a>
-        </div>
-        <div className="flex flex-wrap justify-between gap-4 border-t border-line pt-5 text-[13px] text-muted">
+    <footer className="border-t border-line">
+      <div className="mx-auto flex max-w-[1080px] flex-col gap-8 px-6 py-10 sm:px-8">
+        <div className="flex flex-wrap justify-between gap-4 text-[13px] text-muted">
           <span>
             © {new Date().getFullYear()} {profile.name}
           </span>
-          <ProfileLinks />
+          <div className="flex flex-wrap items-center gap-3">
+            <Link href={localizedPath(lang, '/contact')} className="hover:text-ink">
+              {profile.email}
+            </Link>
+            <ProfileLinks />
+          </div>
         </div>
         {credits.length > 0 && (
-          <p className="-mt-10 text-xs text-muted">
+          <p className="text-xs text-muted">
             3D model:{' '}
             {credits.map((c, i) => (
               <span key={c.url}>

@@ -10,6 +10,8 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+.next
+out
 *.local
 
 # Editor directories and files
@@ -25,6 +27,8 @@ dist-ssr
 
 # Env
 .env
+.env.local
+.env.*.local
 
 # Original (uncompressed) 3D models — compressed copies live in public/models
 models-src/

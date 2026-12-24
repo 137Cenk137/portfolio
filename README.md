@@ -1,16 +1,32 @@
-# React + Vite
+# Cenk Kıran — portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Personal engineering portfolio for [kimdir.cenkkiran.com](https://kimdir.cenkkiran.com).
 
-Currently, two official plugins are available:
+## Develop
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+bun install
+bun run dev
+```
 
-## React Compiler
+Open [http://localhost:3000](http://localhost:3000). `/` redirects to `/en`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Environment
 
-## Expanding the ESLint configuration
+Copy `.env.example` to `.env.local` and fill in:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `RESEND_API_KEY`
+- `RESEND_FROM_EMAIL` — a sender on a verified `cenkkiran.com` domain
+- `CONTACT_TO_EMAIL` — defaults to `cenk33m@gmail.com`
+- `NEXT_PUBLIC_SITE_URL` — `https://kimdir.cenkkiran.com`
+- `GOOGLE_SITE_VERIFICATION` — optional Search Console token
+
+## Deploy on Coolify
+
+Build with the included Dockerfile, or use Nixpacks with Bun:
+
+- Install: `bun install`
+- Build: `bun run build`
+- Start: `bun run start`
+
+Set the environment variables above, then attach `kimdir.cenkkiran.com`.

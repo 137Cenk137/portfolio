@@ -1,11 +1,8 @@
 node_modules
-dist
-dist-ssr
+.next
 .git
-.gitignore
-.vscode
-.idea
-.DS_Store
-*.log
-*.local
-Dockerfile
+dist
+models-src
+*.md
+.env
+.env.local

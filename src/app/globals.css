@@ -30,8 +30,8 @@
 }
 
 @theme inline {
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
 
   --color-ground: var(--ground);
   --color-surface: var(--surface);
@@ -63,7 +63,6 @@ button:focus-visible {
   @apply rounded-sm outline-2 outline-offset-4 outline-accent;
 }
 
-/* Underline that grows on hover, used by the hero corner links */
 .corner-link {
   background-image: linear-gradient(var(--accent), var(--accent));
   background-size: 30% 2px;
@@ -75,6 +74,13 @@ button:focus-visible {
   background-size: 100% 2px;
 }
 
+[data-theme='light'] .theme-icon-dark {
+  display: none;
+}
+[data-theme='light'] .theme-icon-light {
+  display: block;
+}
+
 @keyframes nudge {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(4px); }
@@ -83,7 +89,28 @@ button:focus-visible {
   animation: nudge 1.8s ease-in-out infinite;
 }
 
+.reveal {
+  opacity: 0;
+  transform: translate3d(-80px, 24px, 0);
+  transition:
+    opacity 0.7s ease-out,
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal[data-side='right'] {
+  transform: translate3d(80px, 24px, 0);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal[data-side='right'] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
   .nudge {
     animation: none;
   }

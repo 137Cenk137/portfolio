@@ -1,23 +1,46 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { pick, useLanguage } from '../i18n/LanguageContext';
-import { profile, projects, ui } from '../i18n/content';
+'use client';
 
-const QUERY = '(min-width: 768px) and (prefers-reduced-motion: no-preference)';
-const subscribe = (cb) => {
-  const mq = window.matchMedia(QUERY);
-  mq.addEventListener('change', cb);
-  return () => mq.removeEventListener('change', cb);
-};
-const useScrollDriven = () => useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches);
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { pick, useLanguage } from '@/i18n/LanguageContext';
+import { profile, projects, ui } from '@/i18n/content';
+import { localizedPath } from '@/lib/site';
 
 const pad = (n) => String(n).padStart(2, '0');
+
+function Reveal({ side, children }) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.15, rootMargin: '0px 0px -8% 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={ref} data-side={side} className={`reveal w-full md:w-[72%] ${side === 'left' ? 'md:self-start' : 'md:self-end'} ${shown ? 'is-in' : ''}`}>
+      {children}
+    </div>
+  );
+}
 
 function ProjectCard({ project, index, lang }) {
   const p = ui.projects;
   const planned = project.planned;
+  const detailHref = project.caseStudy ? localizedPath(lang, `/projects/${project.slug}`) : null;
+
   return (
     <article
-      className={`relative flex w-[86vw] max-w-[880px] shrink-0 snap-center flex-col gap-8 overflow-hidden rounded-3xl p-7 sm:p-10 md:w-[72vw] md:flex-row md:items-stretch ${
+      className={`relative flex w-full flex-col gap-8 overflow-hidden rounded-3xl p-7 sm:p-10 md:flex-row md:items-stretch ${
         planned ? 'border-2 border-dashed border-line-3 text-ink' : 'text-white'
       }`}
       style={planned ? undefined : { backgroundColor: project.color }}
@@ -60,6 +83,14 @@ function ProjectCard({ project, index, lang }) {
                 {pick(p.code, lang)}
               </a>
             )}
+            {detailHref && (
+              <Link
+                href={detailHref}
+                className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-medium text-black hover:bg-white/90"
+              >
+                {pick(p.open, lang)} →
+              </Link>
+            )}
             {project.link && (
               <a
                 href={project.link}
@@ -83,93 +114,43 @@ function ProjectCard({ project, index, lang }) {
   );
 }
 
-export default function Projects() {
+export default function Projects({ featuredOnly = false, showHeading = true }) {
   const { lang } = useLanguage();
   const p = ui.projects;
-  const scrollDriven = useScrollDriven();
-
-  const sectionRef = useRef(null);
-  const trackRef = useRef(null);
-  const [progress, setProgress] = useState(0);
-  const [distance, setDistance] = useState(0);
-
-  useEffect(() => {
-    if (!scrollDriven) return undefined;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const section = sectionRef.current;
-      const track = trackRef.current;
-      if (!section || !track) return;
-      const total = section.offsetHeight - window.innerHeight;
-      const top = section.getBoundingClientRect().top;
-      setProgress(Math.min(1, Math.max(0, -top / Math.max(total, 1))));
-      setDistance(Math.max(0, track.scrollWidth - track.clientWidth));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      cancelAnimationFrame(frame);
-    };
-  }, [scrollDriven]);
-
-  const current = Math.round(progress * (projects.length - 1)) + 1;
-
-  const header = (
-    <div className="mx-auto flex w-full max-w-[1280px] flex-wrap items-end justify-between gap-6 px-6 sm:px-8">
-      <div className="flex flex-col gap-2">
-        <h2 className="text-[32px] font-semibold tracking-[-0.01em] sm:text-[40px]">{pick(p.title, lang)}</h2>
-        <p className="text-muted">{pick(p.subtitle, lang)}</p>
-      </div>
-      <div className="flex items-center gap-6 text-sm text-muted">
-        {scrollDriven && (
-          <span className="font-mono" aria-hidden="true">
-            <span className="text-ink">{pad(current)}</span> / {pad(projects.length)}
-          </span>
-        )}
-        {profile.github && (
-          <a href={profile.github} target="_blank" rel="noreferrer" className="hover:text-ink">
-            {pick(p.allOnGithub, lang)}
-          </a>
-        )}
-      </div>
-    </div>
-  );
-
-  const cards = projects.map((project, i) => <ProjectCard key={i} project={project} index={i} lang={lang} />);
-
-  if (!scrollDriven) {
-    return (
-      <section id="projeler" className="scroll-mt-14 border-t border-line py-20">
-        {header}
-        <div className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 sm:px-8">{cards}</div>
-      </section>
-    );
-  }
+  const items = featuredOnly ? projects.filter((project) => project.featured) : projects;
 
   return (
-    <section
-      id="projeler"
-      ref={sectionRef}
-      className="relative border-t border-line"
-      style={{ height: `${projects.length * 70 + 60}vh` }}
-    >
-      <div className="sticky top-14 flex h-[calc(100vh-3.5rem)] flex-col justify-center gap-10 overflow-hidden">
-        {header}
-        <div className="px-6 sm:px-8">
-          <div
-            ref={trackRef}
-            className="flex gap-6 will-change-transform"
-            style={{ transform: `translate3d(${-progress * distance}px, 0, 0)` }}
-          >
-            {cards}
+    <section id="projeler" className="scroll-mt-14 overflow-x-clip border-t border-line py-24">
+      <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-14 px-6 sm:px-8">
+        {showHeading && (
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="flex flex-col gap-2">
+              <h2 className="text-[32px] font-semibold tracking-[-0.01em] sm:text-[40px]">
+                {pick(featuredOnly ? p.selected : p.title, lang)}
+              </h2>
+              <p className="text-muted">{pick(featuredOnly ? p.selectedSubtitle : p.subtitle, lang)}</p>
+            </div>
+            <div className="flex items-center gap-4">
+              {featuredOnly && (
+                <Link href={localizedPath(lang, '/projects')} className="text-sm text-muted hover:text-ink">
+                  {pick(p.viewAll, lang)}
+                </Link>
+              )}
+              {profile.github && (
+                <a href={profile.github} target="_blank" rel="noreferrer" className="text-sm text-muted hover:text-ink">
+                  {pick(p.allOnGithub, lang)}
+                </a>
+              )}
+            </div>
           </div>
+        )}
+
+        <div className="flex flex-col gap-8 md:gap-14">
+          {items.map((project, i) => (
+            <Reveal key={project.slug} side={i % 2 === 0 ? 'left' : 'right'}>
+              <ProjectCard project={project} index={i} lang={lang} />
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>

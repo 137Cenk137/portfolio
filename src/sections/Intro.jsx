@@ -1,7 +1,11 @@
-import ProfileLinks from '../components/site/ProfileLinks';
-import ProfilePhoto from '../components/site/ProfilePhoto';
-import { pick, useLanguage } from '../i18n/LanguageContext';
-import { profile, proof, ui } from '../i18n/content';
+'use client';
+
+import Link from 'next/link';
+import ProfileLinks from '@/components/site/ProfileLinks';
+import ProfilePhoto from '@/components/site/ProfilePhoto';
+import { pick, useLanguage } from '@/i18n/LanguageContext';
+import { profile, proof, ui } from '@/i18n/content';
+import { localizedPath } from '@/lib/site';
 
 export default function Intro() {
   const { lang } = useLanguage();
@@ -28,12 +32,12 @@ export default function Intro() {
           <p className="text-[17px] leading-[1.7] text-muted">{t('focus')}</p>
 
           <div className="mt-2 flex flex-wrap gap-3">
-            <a
-              href="#iletisim"
+            <Link
+              href={localizedPath(lang, '/contact')}
               className="inline-flex min-h-11 items-center rounded-full bg-ink px-6 text-[15px] font-medium text-ground transition-opacity hover:opacity-85"
             >
               {t('contact')}
-            </a>
+            </Link>
             {profile.cv && (
               <a
                 href={profile.cv}

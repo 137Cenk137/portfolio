@@ -1,22 +1,24 @@
+'use client';
+
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { pick, useLanguage } from '../i18n/LanguageContext';
-import { profile, ui } from '../i18n/content';
+import Link from 'next/link';
+import { pick, useLanguage } from '@/i18n/LanguageContext';
+import { profile, ui } from '@/i18n/content';
+import { localizedPath } from '@/lib/site';
 
-const BenchScene = lazy(() => import('../three/BenchScene'));
-
-const corners = [
-  { id: 'hakkimda', key: 'about', pos: 'left-5 top-6 sm:left-8' },
-  { id: 'projeler', key: 'projects', pos: 'right-5 top-6 sm:right-8' },
-  { id: 'deneyim', key: 'experience', pos: 'bottom-8 left-5 sm:left-8' },
-  { id: 'iletisim', key: 'contact', pos: 'bottom-8 right-5 sm:right-8' },
-];
+const BenchScene = lazy(() => import('@/three/BenchScene'));
 
 export default function Hero() {
   const { lang } = useLanguage();
   const t = (key) => pick(ui.hero[key], lang);
   const [before, accent, after] = t('tagline');
+  const corners = [
+    { href: localizedPath(lang, '/about'), key: 'about', pos: 'left-5 top-6 sm:left-8' },
+    { href: localizedPath(lang, '/projects'), key: 'projects', pos: 'right-5 top-6 sm:right-8' },
+    { href: localizedPath(lang, '/about'), key: 'experience', pos: 'bottom-8 left-5 sm:left-8' },
+    { href: localizedPath(lang, '/contact'), key: 'contact', pos: 'bottom-8 right-5 sm:right-8' },
+  ];
 
-  // Pause the 3D render loop while the hero is off screen.
   const ref = useRef(null);
   const [visible, setVisible] = useState(true);
   useEffect(() => {
@@ -28,14 +30,14 @@ export default function Hero() {
   return (
     <section ref={ref} id="top" className="relative flex h-[calc(100svh-3.5rem)] min-h-[620px] flex-col items-center overflow-hidden">
       <nav aria-label="Sections">
-        {corners.map((c) => (
-          <a
-            key={c.id}
-            href={`#${c.id}`}
-            className={`corner-link absolute z-10 pb-1 text-xl text-ink sm:text-[28px] ${c.pos}`}
+        {corners.map((corner) => (
+          <Link
+            key={corner.key}
+            href={corner.href}
+            className={`corner-link absolute z-10 pb-1 text-xl text-ink sm:text-[28px] ${corner.pos}`}
           >
-            {pick(ui.nav[c.key], lang)}
-          </a>
+            {pick(ui.nav[corner.key], lang)}
+          </Link>
         ))}
       </nav>
 

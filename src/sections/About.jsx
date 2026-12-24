@@ -1,6 +1,8 @@
-import Section from '../components/site/Section';
-import { pick, useLanguage } from '../i18n/LanguageContext';
-import { profile, ui } from '../i18n/content';
+'use client';
+
+import Section from '@/components/site/Section';
+import { pick, useLanguage } from '@/i18n/LanguageContext';
+import { profile, ui } from '@/i18n/content';
 
 export default function About() {
   const { lang } = useLanguage();
