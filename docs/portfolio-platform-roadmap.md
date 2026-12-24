@@ -72,4 +72,4 @@ URL path segments stay in English. Only the page content is translated.
 - `NEXT_PUBLIC_SITE_URL` — defaults to `https://kimdir.cenkkiran.com`
 - `GOOGLE_SITE_VERIFICATION` — optional Search Console HTML tag token
 
-Package manager: Bun. Install with `bun install`, run with `bun run dev` / `bun run build` / `bun run start`.
+Package manager: Bun. Install with `bun install`, run with `bun run dev` / `bun run build` / `bun run start`. Docker and Coolify use `oven/bun:1.4.5`; Bun 1.3.x cannot load the Next.js 16 Turbopack runtime on Linux.

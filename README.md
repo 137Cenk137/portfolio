@@ -23,10 +23,12 @@ Copy `.env.example` to `.env.local` and fill in:
 
 ## Deploy on Coolify
 
-Build with the included Dockerfile, or use Nixpacks with Bun:
+Build with the included Dockerfile. It uses Bun 1.4.5 because Next.js 16 production builds fail on Bun 1.3.x in Linux containers.
+
+Nixpacks is also possible if the Coolify host Bun is 1.4 or newer:
 
 - Install: `bun install`
 - Build: `bun run build`
-- Start: `bun run start`
+- Start: `bun server.js` after a standalone build, or `bun run start`
 
 Set the environment variables above, then attach `kimdir.cenkkiran.com`.
