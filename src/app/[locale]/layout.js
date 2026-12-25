@@ -1,9 +1,40 @@
 import { notFound } from 'next/navigation';
+import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
 import Header from '@/sections/Header';
 import Footer from '@/sections/Footer';
-import HtmlLang from '@/components/site/HtmlLang';
+import ThemeScript from '@/components/site/ThemeScript';
+import JsonLd from '@/components/site/JsonLd';
 import LanguageProvider from '@/i18n/LanguageProvider';
-import { isLocale, locales } from '@/lib/site';
+import { personJsonLd, websiteJsonLd } from '@/lib/seo';
+import { isLocale, locales, siteUrl } from '@/lib/site';
+import '../globals.css';
+
+const plexSans = IBM_Plex_Sans({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '500', '600'],
+  display: 'swap',
+  variable: '--font-ibm-plex-sans',
+});
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '500'],
+  display: 'swap',
+  variable: '--font-ibm-plex-mono',
+});
+
+export const metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: 'Cenk Kıran — Electrical & Electronics Engineer · Software',
+    template: '%s',
+  },
+  description:
+    'Cenk Kıran — Electrical and electronics engineering student focusing on embedded systems, signal processing, and software.',
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
+};
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -14,11 +45,19 @@ export default async function LocaleLayout({ children, params }) {
   if (!isLocale(locale)) notFound();
 
   return (
-    <LanguageProvider locale={locale}>
-      <HtmlLang locale={locale} />
-      <Header />
-      <main>{children}</main>
-      <Footer />
-    </LanguageProvider>
+    <html lang={locale} className={`${plexSans.variable} ${plexMono.variable}`} suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
+      <body>
+        <JsonLd data={personJsonLd()} />
+        <JsonLd data={websiteJsonLd()} />
+        <LanguageProvider locale={locale}>
+          <Header />
+          <main>{children}</main>
+          <Footer />
+        </LanguageProvider>
+      </body>
+    </html>
   );
 }

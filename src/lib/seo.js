@@ -24,6 +24,11 @@ export function pageMetadata({ locale, path = '/', title, description }) {
       locale: locale === 'tr' ? 'tr_TR' : 'en_US',
       type: 'website',
     },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+    },
   };
 }
 
