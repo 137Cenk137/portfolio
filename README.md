@@ -32,3 +32,6 @@ Nixpacks is also possible if the Coolify host Bun is 1.4 or newer:
 - Start: `bun server.js` after a standalone build, or `bun run start`
 
 Set the environment variables above, then attach `kimdir.cenkkiran.com`.
+
+Healthcheck path: `/api/health`  
+The Dockerfile also defines a container `HEALTHCHECK` against that path.
