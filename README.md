@@ -33,5 +33,12 @@ Nixpacks is also possible if the Coolify host Bun is 1.4 or newer:
 
 Set the environment variables above, then attach `kimdir.cenkkiran.com`.
 
-Healthcheck path: `/api/health`  
-The Dockerfile also defines a container `HEALTHCHECK` against that path.
+Healthcheck path: `/api/health`
+
+Coolify HTTP health checks run inside the container and need `curl` or `wget`. The runner image installs `curl`. In Coolify set:
+
+- Method: `GET`
+- Scheme: `http`
+- Host: `localhost`
+- Port: `3000`
+- Path: `/api/health`
