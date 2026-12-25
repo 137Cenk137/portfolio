@@ -11,7 +11,7 @@ export default function Intro() {
   const { lang } = useLanguage();
   const t = (key) => pick(ui.hero[key], lang);
 
-  const facts = [profile.city, profile.age && `${profile.age} ${t('age')}`].filter(Boolean);
+  const facts = [pick(profile.city, lang), profile.age && `${profile.age} ${t('age')}`].filter(Boolean);
   const hasLinks = [profile.github, profile.linkedin, profile.cv].some(Boolean);
   const initials = profile.name
     .split(' ')

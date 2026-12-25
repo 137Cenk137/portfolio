@@ -37,7 +37,13 @@ export function personJsonLd() {
     jobTitle: 'Electrical & Electronics Engineering student',
     description:
       'Electrical and electronics engineering student focused on embedded systems, signal processing, and software.',
-    alumniOf: profile.university || undefined,
+    alumniOf: profile.university
+      ? { '@type': 'CollegeOrUniversity', name: profile.university.en || profile.university }
+      : undefined,
+    homeLocation: [
+      { '@type': 'City', name: 'Ankara' },
+      { '@type': 'City', name: 'Mersin' },
+    ],
     sameAs: [profile.github, profile.linkedin].filter(Boolean),
   };
 }

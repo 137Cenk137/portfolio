@@ -8,7 +8,7 @@ export default function About() {
   const { lang } = useLanguage();
   const a = ui.about;
 
-  const school = [pick(a.degree, lang), [profile.university, pick(profile.year, lang)].filter(Boolean).join(', ')]
+  const school = [pick(a.degree, lang), [pick(profile.university, lang), pick(profile.year, lang)].filter(Boolean).join(', ')]
     .filter(Boolean)
     .join(' — ');
 
@@ -16,6 +16,7 @@ export default function About() {
     { label: a.studying, value: school },
     { label: a.working, value: pick(a.workingValue, lang) },
     { label: a.learning, value: pick(a.learningValue, lang) },
+    { label: a.location, value: pick(profile.city, lang) },
     { label: a.looking, value: pick(profile.lookingFor, lang), accent: true },
   ].filter((f) => f.value);
 
