@@ -1,6 +1,6 @@
 # Cenk Kıran — portfolio
 
-Personal engineering portfolio for [kimdir.cenkkiran.com](https://kimdir.cenkkiran.com).
+Personal engineering portfolio for [cenkkiran.com](https://cenkkiran.com).
 
 ## Develop
 
@@ -18,27 +18,35 @@ Copy `.env.example` to `.env.local` and fill in:
 - `RESEND_API_KEY`
 - `RESEND_FROM_EMAIL` — a sender on a verified `cenkkiran.com` domain
 - `CONTACT_TO_EMAIL` — defaults to `cenk33m@gmail.com`
-- `NEXT_PUBLIC_SITE_URL` — `https://kimdir.cenkkiran.com`
+- `NEXT_PUBLIC_SITE_URL` — `https://cenkkiran.com`
 - `GOOGLE_SITE_VERIFICATION` — optional Search Console token
 
 ## Deploy on Coolify
 
-Build with the included Dockerfile. It uses Bun 1.4.5 because Next.js 16 production builds fail on Bun 1.3.x in Linux containers.
+Build with the included Dockerfile. It uses Bun 1.4.5 because Next.js 16 production builds fail on Bun 1.3.x in Linux containers. The runner image installs `curl` so Coolify HTTP health checks can run.
 
-Nixpacks is also possible if the Coolify host Bun is 1.4 or newer:
+Attach these domains to the same Coolify application:
 
-- Install: `bun install`
-- Build: `bun run build`
-- Start: `bun server.js` after a standalone build, or `bun run start`
+- `https://cenkkiran.com` — canonical
+- `https://www.cenkkiran.com` — redirects to apex
+- `https://kimdir.cenkkiran.com` — redirects to apex
 
-Set the environment variables above, then attach `kimdir.cenkkiran.com`.
+Set `NEXT_PUBLIC_SITE_URL=https://cenkkiran.com`, then redeploy.
 
 Healthcheck path: `/api/health`
-
-Coolify HTTP health checks run inside the container and need `curl` or `wget`. The runner image installs `curl`. In Coolify set:
 
 - Method: `GET`
 - Scheme: `http`
 - Host: `localhost`
 - Port: `3000`
 - Path: `/api/health`
+
+## Cloudflare
+
+This app is deployed on Coolify. Cloudflare is DNS and proxy, not a second app host.
+
+1. Point `cenkkiran.com`, `www`, and optionally `kimdir` to the Coolify server.
+2. Proxy status: Proxied.
+3. SSL/TLS mode: Full (strict).
+4. Origin certificate must be valid for every attached hostname. A 526 means Cloudflare cannot complete SSL with Coolify.
+5. Optional: Cloudflare redirect rule from `www` to apex. The app already redirects `www` and `kimdir` to `https://cenkkiran.com`.

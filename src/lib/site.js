@@ -1,7 +1,7 @@
 export const locales = ['en', 'tr'];
 export const defaultLocale = 'en';
 
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://kimdir.cenkkiran.com').replace(/\/$/, '');
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://cenkkiran.com').replace(/\/$/, '');
 
 export function isLocale(value) {
   return locales.includes(value);

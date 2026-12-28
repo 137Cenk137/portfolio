@@ -39,7 +39,7 @@ export async function createOgImage({ eyebrow, title, subtitle }) {
           <div style={{ display: 'flex', fontSize: 72, fontWeight: 600, lineHeight: 1.05 }}>{title}</div>
           <div style={{ display: 'flex', fontSize: 32, color: '#d6d6d0', lineHeight: 1.35, maxWidth: 980 }}>{subtitle}</div>
         </div>
-        <div style={{ display: 'flex', fontSize: 24, color: '#a3a39c' }}>kimdir.cenkkiran.com</div>
+        <div style={{ display: 'flex', fontSize: 24, color: '#a3a39c' }}>cenkkiran.com</div>
       </div>
     ),
     { ...ogSize, fonts },

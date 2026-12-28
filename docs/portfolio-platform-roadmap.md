@@ -1,6 +1,6 @@
 # Portfolio platform roadmap
 
-Personal engineering portfolio for Cenk Kıran. Domain: `https://kimdir.cenkkiran.com`. Hosting: Coolify.
+Personal engineering portfolio for Cenk Kıran. Domain: `https://cenkkiran.com`. Hosting: Coolify. Cloudflare is DNS and proxy.
 
 This file tracks locked decisions, phase status, and remaining assumptions. Update it as phases complete.
 
@@ -67,9 +67,9 @@ URL path segments stay in English. Only the page content is translated.
 ## Environment
 
 - `RESEND_API_KEY` — Resend API key
-- `RESEND_FROM_EMAIL` — verified sender, for example `Cenk Kıran <hello@kimdir.cenkkiran.com>`
+- `RESEND_FROM_EMAIL` — verified sender, for example `Cenk Kıran <hello@cenkkiran.com>`
 - `CONTACT_TO_EMAIL` — defaults to `cenk33m@gmail.com`
-- `NEXT_PUBLIC_SITE_URL` — defaults to `https://kimdir.cenkkiran.com`
+- `NEXT_PUBLIC_SITE_URL` — defaults to `https://cenkkiran.com`
 - `GOOGLE_SITE_VERIFICATION` — optional Search Console HTML tag token
 
 Package manager: Bun. Install with `bun install`, run with `bun run dev` / `bun run build` / `bun run start`. Docker and Coolify use `oven/bun:1.4.5`; Bun 1.3.x cannot load the Next.js 16 Turbopack runtime on Linux.
