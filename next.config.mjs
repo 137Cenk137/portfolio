@@ -3,6 +3,15 @@ const canonicalHost = 'cenkkiran.com';
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
+  async headers() {
+    return [
+      {
+        // Versioned folder: bump the version in public/models when assets change.
+        source: '/models/v2/:file*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+    ];
+  },
   async redirects() {
     return [
       {

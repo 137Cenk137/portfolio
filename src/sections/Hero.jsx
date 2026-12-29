@@ -1,12 +1,13 @@
 'use client';
 
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { pick, useLanguage } from '@/i18n/LanguageContext';
 import { profile, ui } from '@/i18n/content';
 import { localizedPath } from '@/lib/site';
 
-const BenchScene = lazy(() => import('@/three/BenchScene'));
+const BenchScene = dynamic(() => import('@/three/BenchScene'), { ssr: false });
 
 export default function Hero() {
   const { lang } = useLanguage();
@@ -21,11 +22,46 @@ export default function Hero() {
 
   const ref = useRef(null);
   const [visible, setVisible] = useState(true);
+  const [mounted, setMounted] = useState(false);
+  const [ready, setReady] = useState(false);
+  const handleReady = useCallback(() => setReady(true), []);
+
   useEffect(() => {
     const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.05 });
     if (ref.current) io.observe(ref.current);
     return () => io.disconnect();
   }, []);
+
+  // Desktop starts the 3D scene once the page is idle. Mobile keeps the poster
+  // until the visitor first interacts, so WebGL startup never blocks page load.
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    const arm = () => setArmed(true);
+    const mobile = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+    if (!mobile) {
+      if (document.readyState === 'complete') arm();
+      else window.addEventListener('load', arm, { once: true });
+      return () => window.removeEventListener('load', arm);
+    }
+    const events = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
+    const onInteract = () => {
+      events.forEach((e) => window.removeEventListener(e, onInteract));
+      arm();
+    };
+    events.forEach((e) => window.addEventListener(e, onInteract, { passive: true }));
+    return () => events.forEach((e) => window.removeEventListener(e, onInteract));
+  }, []);
+
+  useEffect(() => {
+    if (!armed || mounted || !visible) return undefined;
+    const start = () => setMounted(true);
+    if ('requestIdleCallback' in window) {
+      const idle = window.requestIdleCallback(start, { timeout: 1500 });
+      return () => window.cancelIdleCallback(idle);
+    }
+    const timer = window.setTimeout(start, 300);
+    return () => window.clearTimeout(timer);
+  }, [armed, mounted, visible]);
 
   return (
     <section ref={ref} id="top" className="relative flex h-[calc(100svh-3.5rem)] min-h-[620px] flex-col items-center overflow-hidden">
@@ -41,10 +77,24 @@ export default function Hero() {
         ))}
       </nav>
 
-      <div className="relative mt-20 min-h-0 w-full max-w-[1100px] flex-1 sm:mt-16">
-        <Suspense fallback={null}>
-          <BenchScene active={visible} />
-        </Suspense>
+      <div className="relative mt-20 min-h-0 w-full max-w-[1100px] flex-1 [container-type:size] sm:mt-16">
+        <picture>
+          <source media="(max-width: 767px)" srcSet="/models/v2/bench-poster-mobile.webp" width="720" height="847" />
+          <img
+            src="/models/v2/bench-poster.webp"
+            alt=""
+            aria-hidden="true"
+            width="880"
+            height="512"
+            fetchPriority="high"
+            className={`bench-poster pointer-events-none absolute left-1/2 top-1/2 max-w-none -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500 ${ready ? 'opacity-0' : 'opacity-100'}`}
+          />
+        </picture>
+        {mounted && (
+          <div className={`absolute inset-0 transition-opacity duration-500 ${ready ? 'opacity-100' : 'opacity-0'}`}>
+            <BenchScene active={visible} onReady={handleReady} />
+          </div>
+        )}
       </div>
 
       <div className="relative z-10 flex flex-col items-center px-6 pb-28 text-center sm:pb-24">

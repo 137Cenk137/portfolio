@@ -18,8 +18,9 @@ const plexSans = IBM_Plex_Sans({
 
 const plexMono = IBM_Plex_Mono({
   subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500'],
+  weight: ['400'],
   display: 'swap',
+  preload: false,
   variable: '--font-ibm-plex-mono',
 });
 

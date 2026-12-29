@@ -74,6 +74,12 @@ button:focus-visible {
   background-size: 100% 2px;
 }
 
+/* Matches the 3D camera framing: width-bound below a 1.72 aspect ratio, height-bound above it. */
+.bench-poster {
+  width: min(100cqw, 172cqh);
+  height: auto;
+}
+
 [data-theme='light'] .theme-icon-dark {
   display: none;
 }

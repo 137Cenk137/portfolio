@@ -1,6 +1,6 @@
 'use client';
 
-import { Component, Suspense, useEffect, useMemo, useRef } from 'react';
+import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, RoundedBox, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
@@ -140,11 +140,11 @@ function Oscilloscope(props) {
 
 
 /* ---------- Oscilloscope from a model file ----------
- * public/models/oscilloscope.glb (compressed; original in models-src/) — "TDS-420 Digital Oscilloscope" by Marcos Silva (CC BY 4.0).
+ * public/models/v2/oscilloscope.glb (compressed; original in models-src/) — "TDS-420 Digital Oscilloscope" by Marcos Silva (CC BY 4.0).
  * The model's screen part is blanked and our live ScopeScreen is placed on top of it.
  */
 
-const SCOPE_MODEL = '/models/oscilloscope.glb';
+const SCOPE_MODEL = '/models/v2/oscilloscope.glb';
 const SCOPE_WIDTH = 1.35; // target width on the table, in scene units
 
 function ModelOscilloscope(props) {
@@ -361,15 +361,24 @@ function customizeMonitor(model) {
   });
 }
 
-/* MacBook screen: drop a screenshot at public/mac-screen.jpg
+/* MacBook screen: drop a screenshot at public/models/v2/mac-screen.webp
  * and it replaces the wallpaper. Without one the model's own wallpaper stays. */
-const MAC_SCREENSHOT = '/mac-screen.jpg';
+const MAC_SCREENSHOT = '/models/v2/mac-screen.webp';
+let macTexture = null;
+let onMacTextureLoad = () => {};
+
+function getMacTexture() {
+  if (!macTexture) {
+    macTexture = new THREE.TextureLoader().load(MAC_SCREENSHOT, () => onMacTextureLoad());
+    macTexture.colorSpace = THREE.SRGBColorSpace;
+    macTexture.flipY = false; // glTF UV convention
+  }
+  return macTexture;
+}
 
 function customizeMacbook(model) {
   if (!MAC_SCREENSHOT) return;
-  const texture = new THREE.TextureLoader().load(MAC_SCREENSHOT);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.flipY = false; // glTF UV convention
+  const texture = getMacTexture();
   model.traverse((o) => {
     if (o.isMesh && o.material?.emissiveMap) {
       o.material = o.material.clone();
@@ -381,13 +390,11 @@ function customizeMacbook(model) {
   });
 }
 
-/** One model with its own loading fallback and error fallback. */
+/** One model with its own error fallback. Loading is shared by the scene-level Suspense. */
 function Prop({ fallback = null, ...props }) {
   return (
     <ModelBoundary fallback={fallback}>
-      <Suspense fallback={fallback}>
-        <ModelProp {...props} />
-      </Suspense>
+      <ModelProp {...props} />
     </ModelBoundary>
   );
 }
@@ -558,11 +565,19 @@ const DESK_STRETCH = [1.6, 1, 1]; // the desk model is 120 cm wide: stretch it t
 const SMALL_SCOPE = 0.62; // the oscilloscope at this fraction of its default size
 const SCOPE_FALLBACK = <Oscilloscope position={[-1.75, 0.18, -0.25]} rotation={[0, 0.25, 0]} scale={SMALL_SCOPE} />;
 
+const MODELS = [
+  'computer-desk', 'oscilloscope', 'power-supply-unit', 'arduino-breadboard',
+  'multimeter', 'curved-monitor', 'gaming-keyboard', 'macbook',
+].map((name) => `/models/v2/${name}.glb`);
+
+// Start every download together so the shared Suspense boundary does not waterfall.
+MODELS.forEach((url) => useGLTF.preload(url, false));
+
 function Bench() {
   return (
     <group>
       <Prop
-        url="/models/computer-desk.glb"
+        url="/models/v2/computer-desk.glb"
         baseRotation={DESK_ROTATION}
         stretch={DESK_STRETCH}
         width={DESK_WIDTH}
@@ -572,20 +587,18 @@ function Bench() {
 
       {/* lab corner */}
       <ModelBoundary fallback={SCOPE_FALLBACK}>
-        <Suspense fallback={SCOPE_FALLBACK}>
-          <ModelOscilloscope position={[-1.72, 0.05, -0.25]} rotation={[0, 0.25, 0]} scale={SMALL_SCOPE} />
-        </Suspense>
+        <ModelOscilloscope position={[-1.72, 0.05, -0.25]} rotation={[0, 0.25, 0]} scale={SMALL_SCOPE} />
       </ModelBoundary>
-      <Prop url="/models/power-supply-unit.glb" baseRotation={PSU_ROTATION} width={0.3} position={[-1.0, 0.05, -0.3]} rotation={[0, 0.1, 0]} />
+      <Prop url="/models/v2/power-supply-unit.glb" baseRotation={PSU_ROTATION} width={0.3} position={[-1.0, 0.05, -0.3]} rotation={[0, 0.1, 0]} />
       <DevBoard position={[-1.6, 0.07, 0.4]} rotation={[0, -0.08, 0]} scale={0.8} />
       <Prop
-        url="/models/arduino-breadboard.glb"
+        url="/models/v2/arduino-breadboard.glb"
         width={0.62}
         position={[-0.9, 0.05, 0.4]}
         fallback={<Breadboard position={[-0.9, 0.08, 0.4]} scale={0.7} />}
       />
       <BlinkingLed position={[-0.72, 0.115, 0.4]} />
-      <Prop url="/models/multimeter.glb" width={0.2} position={[-0.38, 0.05, 0.28]} rotation={[0, -0.3, 0]} />
+      <Prop url="/models/v2/multimeter.glb" width={0.2} position={[-0.38, 0.05, 0.28]} rotation={[0, -0.3, 0]} />
       {/* probe cable: scope → dev board */}
       <Wire points={[[-1.9, 0.1, 0.0], [-1.88, 0.08, 0.25], [-1.78, 0.09, 0.4], [-1.72, 0.11, 0.38]]} color={C.raw} radius={0.01} />
       {/* jumper wires: dev board → breadboard */}
@@ -600,16 +613,16 @@ function Bench() {
 
       {/* computer corner */}
       <Prop
-        url="/models/curved-monitor.glb"
+        url="/models/v2/curved-monitor.glb"
         baseRotation={MONITOR_ROTATION}
         customize={customizeMonitor}
         width={1.1}
         position={[0.45, 0.05, -0.38]}
       />
       <PortraitMonitor position={[1.75, 0.05, -0.35]} rotation={[0, -0.35, 0]} />
-      <Prop url="/models/gaming-keyboard.glb" baseRotation={KEYBOARD_ROTATION} width={0.75} position={[0.45, 0.05, 0.3]} />
+      <Prop url="/models/v2/gaming-keyboard.glb" baseRotation={KEYBOARD_ROTATION} width={0.75} position={[0.45, 0.05, 0.3]} />
       <Prop
-        url="/models/macbook.glb"
+        url="/models/v2/macbook.glb"
         customize={customizeMacbook}
         width={0.62}
         position={[1.3, 0.05, 0.25]}
@@ -663,7 +676,7 @@ function Spot({ target, ...props }) {
 const LAB_SPOT_TARGET = [-1.2, 0.05, 0.1];
 const DESK_SPOT_TARGET = [1.0, 0.05, 0.0];
 
-function Lights() {
+function Lights({ mobile }) {
   return (
     <>
       <hemisphereLight args={['#6f8cff', '#7a3dff', 0.55]} />
@@ -675,10 +688,10 @@ function Lights() {
         intensity={3.4}
         angle={0.42}
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={mobile ? [512, 512] : [1024, 1024]}
         shadow-bias={-0.0005}
       />
-      <Spot position={[1.6, 2.8, 1.4]} target={DESK_SPOT_TARGET} color="#a9d6ff" intensity={2.8} angle={0.5} castShadow />
+      <Spot position={[1.6, 2.8, 1.4]} target={DESK_SPOT_TARGET} color="#a9d6ff" intensity={2.8} angle={0.5} castShadow={!mobile} />
       {/* bias light behind the monitors */}
       <pointLight position={[0.45, 0.45, -0.75]} color="#c04dff" intensity={1.6} distance={1.6} decay={0} />
       <pointLight position={[1.75, 0.6, -0.7]} color="#2fd3ff" intensity={1.1} distance={1.2} decay={0} />
@@ -688,23 +701,108 @@ function Lights() {
   );
 }
 
-export default function BenchScene({ active = true }) {
+/* ---------- Frame pacing ----------
+ * The scene only renders when asked. A capped ticker drives the small
+ * animations, and shadow maps are baked once because the lights move with the rig.
+ */
+function FramePacer({ active, fps }) {
+  const invalidate = useThree((state) => state.invalidate);
+  const gl = useThree((state) => state.gl);
+  const bakeShadow = useRef(true);
+
+  useFrame(() => {
+    if (!bakeShadow.current) return;
+    bakeShadow.current = false;
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+  });
+
+  useEffect(() => {
+    onMacTextureLoad = invalidate;
+    invalidate();
+    return () => {
+      onMacTextureLoad = () => {};
+    };
+  }, [gl, invalidate]);
+
+  useEffect(() => {
+    if (!active || reducedMotion) return undefined;
+    const interval = 1000 / fps;
+    let last = 0;
+    let id = requestAnimationFrame(function tick(now) {
+      if (now - last >= interval - 1) {
+        last = now;
+        invalidate();
+      }
+      id = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [active, fps, invalidate]);
+
+  return null;
+}
+
+function Ready({ onReady }) {
+  useEffect(() => {
+    onReady();
+  }, [onReady]);
+  return null;
+}
+
+function Scene({ active, mobile, onReady }) {
+  const [loaded, setLoaded] = useState(false);
+  const handleReady = useCallback(() => setLoaded(true), []);
+
+  useEffect(() => {
+    if (loaded) onReady?.();
+  }, [loaded, onReady]);
+
   return (
-    <Canvas
-      frameloop={active && !reducedMotion ? 'always' : 'demand'}
-      dpr={[1, 1.75]}
-      shadows
-      camera={{ fov: 32, position: [0, 2.1, 5.6] }}
-      gl={{ antialias: true, alpha: true }}
-      aria-hidden="true"
-    >
+    <>
       <Rig>
         <group scale={SCENE_SCALE}>
-          <Lights />
-          <Bench />
+          <Lights mobile={mobile} />
+          <Suspense fallback={null}>
+            <Bench />
+            <Ready onReady={handleReady} />
+          </Suspense>
         </group>
       </Rig>
-      <ContactShadows position={[0, FLOOR * SCENE_SCALE, 0]} scale={8} blur={2.8} opacity={0.35} far={1.5} />
+      {loaded && (
+        <>
+          <ContactShadows
+            position={[0, FLOOR * SCENE_SCALE, 0]}
+            scale={8}
+            blur={2.8}
+            opacity={0.35}
+            far={1.5}
+            frames={1}
+            resolution={mobile ? 256 : 512}
+          />
+          <FramePacer active={active} fps={mobile ? 30 : 60} />
+        </>
+      )}
+    </>
+  );
+}
+
+const isMobile = () => window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+
+export default function BenchScene({ active = true, onReady }) {
+  const [mobile] = useState(isMobile);
+  return (
+    <Canvas
+      frameloop="demand"
+      dpr={mobile ? [1, 1.25] : [1, 1.75]}
+      shadows="percentage"
+      camera={{ fov: 32, position: [0, 2.1, 5.6] }}
+      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      onCreated={({ gl }) => {
+        gl.debug.checkShaderErrors = process.env.NODE_ENV !== 'production';
+      }}
+      aria-hidden="true"
+    >
+      <Scene active={active} mobile={mobile} onReady={onReady} />
     </Canvas>
   );
 }
