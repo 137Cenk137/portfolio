@@ -15,8 +15,8 @@ export const ui = {
     roles: { en: 'Electrical & Electronics · Embedded · Software', tr: 'Elektrik-Elektronik · Gömülü sistemler · Yazılım' },
     explore: { en: 'Explore projects', tr: 'Projeleri keşfet' },
     intro: {
-      en: "I study Electrical & Electronics Engineering and I build software. I'm one of the co-founders of Er Eğitim, where I write the backend of a learning platform that works with sensor-equipped devices.",
-      tr: "Elektrik-elektronik mühendisliği okuyorum ve yazılım geliştiriyorum. Er Eğitim'in kurucu ortaklarından biriyim; orada sensörlü cihazlarla çalışan bir eğitim platformunun backend'ini yazıyorum.",
+      en: "I study Electrical & Electronics Engineering and I build software. I'm one of the co-founders of Er Eğitim, where I work on Cibik: the backend, the mobile app, the admin panel, and the infrastructure behind a learning platform that works with sensor-equipped devices.",
+      tr: "Elektrik-elektronik mühendisliği okuyorum ve yazılım geliştiriyorum. Er Eğitim'in kurucu ortaklarından biriyim; orada sensörlü cihazlarla çalışan bir eğitim platformu olan Cibik'in backend'i, mobil uygulaması, admin paneli ve altyapısı üzerinde çalışıyorum.",
     },
     focus: {
       en: "What interests me most today is where embedded systems meet signal processing: making sense of the data a device collects while it's still inside the device.",
@@ -35,8 +35,8 @@ export const ui = {
         tr: "Mühendislik okurken yazılıma da aynı ciddiyetle başladım. Web ve mobil uygulamalar yazdım, sunucularımı kendim kurdum, bir uygulamayı Play Store'da yayına aldım. Bir fikri baştan sona, canlıya çıkana kadar götürmeyi seviyorum.",
       },
       {
-        en: 'At Er Eğitim the two sides finally came together. In Cibik, devices send measurements and the system I wrote receives, processes and delivers that data to users. That project showed me that working on the boundary between hardware and software is what I enjoy most.',
-        tr: "Er Eğitim'de bu iki taraf ilk kez gerçekten birleşti. Cibik'te cihazlar ölçüm gönderiyor, benim yazdığım sistem bu veriyi alıp işliyor ve kullanıcıya ulaştırıyor. Bu projede donanımla yazılımın arasındaki sınırda çalışmanın bana en çok keyif veren şey olduğunu fark ettim.",
+        en: 'At Er Eğitim the two sides finally came together. In Cibik, devices send measurements and the system I work on receives, processes and delivers that data to users through the mobile app and the admin panel. That project showed me that working on the boundary between hardware and software is what I enjoy most.',
+        tr: "Er Eğitim'de bu iki taraf ilk kez gerçekten birleşti. Cibik'te cihazlar ölçüm gönderiyor; üzerinde çalıştığım sistem bu veriyi alıp işliyor ve mobil uygulama ile admin paneli üzerinden kullanıcıya ulaştırıyor. Bu projede donanımla yazılımın arasındaki sınırda çalışmanın bana en çok keyif veren şey olduğunu fark ettim.",
       },
       {
         en: "Now I'm moving toward the hardware side of that boundary: embedded firmware, digital filters, FFT and real-time signal processing. My goal is to become an engineer who can process a signal right where it's first captured.",
@@ -82,10 +82,6 @@ export const ui = {
     results: { en: 'Results', tr: 'Sonuçlar' },
     learned: { en: 'What I learned', tr: 'Ne öğrendim' },
     links: { en: 'Links', tr: 'Bağlantılar' },
-    draftNote: {
-      en: 'This case study is a draft based on the current project notes. Details will be expanded as measurements, diagrams and write-ups are added.',
-      tr: 'Bu vaka çalışması, mevcut proje notlarından hazırlanmış bir taslaktır. Ölçümler, diyagramlar ve yazılar eklendikçe detaylar genişletilecek.',
-    },
   },
   experience: {
     title: { en: 'Experience', tr: 'Deneyim' },

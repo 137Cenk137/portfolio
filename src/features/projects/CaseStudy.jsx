@@ -22,7 +22,6 @@ export default function CaseStudy({ locale, project, study }) {
             {pick(labels.role, locale)}: {pick(project.role, locale)}
           </p>
         )}
-        <p className="text-sm leading-[1.7] text-muted">{pick(labels.draftNote, locale)}</p>
       </div>
 
       {sections.map((key) => (

@@ -15,11 +15,14 @@ export const projects = [
       { en: '2025 —', tr: '2025 —' },
     ],
     description: {
-      en: 'A platform that teaches people to grow plants. Sensor-equipped devices send measurements over MQTT; the event-driven .NET 9 backend I wrote processes that data and carries it to the mobile app and an AI assistant.',
-      tr: 'Bitki yetiştirmeyi öğreten bir platform. Sensörlü cihazlar MQTT ile ölçüm gönderiyor; .NET 9 ile yazdığım olay güdümlü backend bu veriyi işleyip mobil uygulamaya ve yapay zekâ asistanına taşıyor.',
+      en: 'A plant-growing platform. Devices send measurements over our own MQTT broker; the .NET 9 backend I work on stores them in PostgreSQL, moves slower work through RabbitMQ, and serves the mobile app, admin panel, and AI assistant.',
+      tr: 'Bitki yetiştirmeyi öğreten bir platform. Cihazlar kendi MQTT sunucumuza ölçüm gönderiyor; üzerinde çalıştığım .NET 9 backend bu veriyi PostgreSQL’de tutuyor, daha yavaş işleri RabbitMQ ile taşıyor ve mobil uygulamaya, admin paneline ve yapay zekâ asistanına sunuyor.',
     },
-    role: { en: 'Backend architecture and development', tr: 'Backend mimarisi ve geliştirme' },
-    stack: ['.NET 9', 'MQTT', 'RabbitMQ', 'PostgreSQL', 'OpenAI'],
+    role: {
+      en: 'Backend, mobile, admin panel, and infrastructure',
+      tr: 'Backend, mobil uygulama, admin paneli ve altyapı',
+    },
+    stack: ['.NET 9', 'MQTT', 'RabbitMQ', 'PostgreSQL', 'SignalR', 'React Native'],
   },
   {
     slug: 'truth-or-dare-ai',

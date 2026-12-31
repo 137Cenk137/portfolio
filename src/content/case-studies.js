@@ -2,36 +2,36 @@
 export const caseStudies = {
   cibik: {
     overview: {
-      en: 'Cibik is a platform that teaches people to grow plants. Sensor-equipped devices send measurements; the backend I wrote receives that data and carries it to the mobile app and an AI assistant.',
-      tr: 'Cibik, bitki yetiştirmeyi öğreten bir platform. Sensörlü cihazlar ölçüm gönderiyor; yazdığım backend bu veriyi alıp mobil uygulamaya ve yapay zekâ asistanına taşıyor.',
+      en: 'Cibik is a platform that teaches people to grow plants. Sensor-equipped devices publish measurements, the backend stores and processes that data, and the result reaches the mobile app, the admin panel, and an AI assistant.',
+      tr: 'Cibik, bitki yetiştirmeyi öğreten bir platform. Sensörlü cihazlar ölçüm yayınlıyor, backend bu veriyi saklayıp işliyor, sonuç mobil uygulamaya, admin paneline ve yapay zekâ asistanına ulaşıyor.',
     },
     problem: {
-      en: 'The product needs a reliable path from a physical device in the field to the people using the app. Measurements have to arrive, be processed, and become useful without the user touching the hardware stack.',
-      tr: 'Ürünün, sahadaki fiziksel cihazdan uygulamayı kullanan kişiye güvenilir bir yol kurması gerekiyor. Ölçümler gelmeli, işlenmeli ve kullanıcı donanım katmanına dokunmadan işe yarar hâle gelmeli.',
+      en: 'The product has to carry a reading from a device in the field to a person using the app, without losing the plant’s context. The same system also has to handle accounts, subscriptions, notifications, timed plant tasks, and live updates.',
+      tr: 'Ürünün, sahadaki cihazdan gelen okumayı uygulamayı kullanan kişiye, bitkinin bağlamını kaybetmeden taşıması gerekiyor. Aynı sistem hesapları, abonelikleri, bildirimleri, zamanı gelince açılan bitki görevlerini ve canlı güncellemeleri de karşılamak zorunda.',
     },
     architecture: {
-      en: 'Devices publish telemetry over MQTT. The event-driven .NET 9 backend consumes that flow, uses RabbitMQ for asynchronous work, stores data in PostgreSQL, and serves the mobile app and the AI assistant.',
-      tr: 'Cihazlar telemetriyi MQTT ile yayınlıyor. Olay güdümlü .NET 9 backend bu akışı alıyor, asenkron işler için RabbitMQ kullanıyor, veriyi PostgreSQL’de tutuyor ve mobil uygulama ile yapay zekâ asistanına sunuyor.',
+      en: 'The backend is a .NET 9 API with a vertical-slice layout and a small HTTP surface. PostgreSQL and Entity Framework Core hold the product data. Devices talk to our own MQTT broker. RabbitMQ and MassTransit carry a straightforward event flow, with an outbox and inbox so messages are not lost between the database and the broker. SignalR keeps a live connection to the client. Hangfire runs timed jobs, including plant tasks that unlock over time in a Duolingo-like path.',
+      tr: 'Backend, dikey dilimli bir yapı ve sade bir HTTP yüzeyi olan bir .NET 9 API. Ürün verisi PostgreSQL ve Entity Framework Core’da duruyor. Cihazlar kendi MQTT sunucumuza bağlanıyor. RabbitMQ ve MassTransit sade bir olay akışı taşıyor; outbox ve inbox, mesajın veritabanı ile broker arasında kaybolmamasını sağlıyor. SignalR istemciyle canlı bağlantıyı tutuyor. Hangfire zamanlanmış işleri çalıştırıyor; buna Duolingo benzeri, zamanı gelince açılan bitki görevleri de dahil.',
     },
     implementation: {
-      en: 'My work is the backend: receiving device measurements, processing them, and delivering the result to the product surfaces. Subscriptions and the assistant sit on the same system.',
-      tr: 'Benim işim backend: cihaz ölçümlerini almak, işlemek ve sonucu ürün yüzeylerine ulaştırmak. Abonelikler ve asistan da aynı sistemin üzerinde duruyor.',
+      en: 'I worked across the backend and the surfaces around it. On the API I set up JWT authentication with refresh tokens, Google sign-in, and language selection through HTTP headers. I connected MQTT ingest, Semantic Kernel for the chatbot, Cloudflare R2 through an S3-compatible API, Adapty for subscriptions, and Sentry for the mobile app. Notifications go through a strategy pattern, so push, email, and SMS are separate delivery paths. I wrote unit tests, set up Infisical for secrets, and connected Grafana Cloud with Loki, Tempo, and Prometheus for logs, traces, metrics, and alerts. The mobile app started in Flutter and later moved to React Native, and I took part in that change. I also built the Refine admin panel, wired several of its pages, and ran the infrastructure on Coolify across development, staging, and production.',
+      tr: 'Backend’de ve çevresindeki yüzeylerde çalıştım. API tarafında refresh token’lı JWT, Google ile giriş ve HTTP header üzerinden dil seçimi kurdum. MQTT veri alımını, chatbot için Semantic Kernel’i, S3 uyumlu API ile Cloudflare R2’yi, abonelikler için Adapty’yi ve mobil uygulama için Sentry’yi bağladım. Bildirimler strategy pattern ile gidiyor; push, e-posta ve SMS ayrı teslim yolları. Unit test yazdım, secret yönetimini Infisical ile kurdum, log, trace, metric ve alarm için Grafana Cloud üzerinde Loki, Tempo ve Prometheus bağladım. Mobil uygulama önce Flutter ile yazıldı, sonra React Native’e geçti; bu geçişte benim de payım var. Refine ile admin panelini kurdum, bazı sayfalarını bağladım ve altyapıyı Coolify üzerinde development, staging ve production olarak yönettim.',
     },
     challenges: {
-      en: 'The interesting part is the boundary between hardware and software: a device measurement is only useful if the backend can accept it, interpret it, and carry it onward without losing the context of the plant and the user.',
-      tr: 'İşin ilginç tarafı donanımla yazılımın sınırı: bir cihaz ölçümü, ancak backend onu kabul edip yorumlayabilir ve bitki ile kullanıcının bağlamını kaybetmeden ileri taşıyabilirse işe yarar.',
+      en: 'SignalR was one of the harder parts: keeping a real-time connection reliable next to the normal request flow. The other lasting difficulty was the domain model. Early on we did not know domain-driven design well enough, and later it became clear that some of those boundaries were wrong.',
+      tr: 'SignalR zorlandığım kısımlardan biriydi: normal istek akışının yanında gerçek zamanlı bağlantıyı güvenilir tutmak. Kalıcı olan diğer zorluk domain modeliydi. Başta domain-driven design’ı yeterince bilmiyorduk; zamanla bazı sınırları yanlış kurduğumuzu gördük.',
     },
     decisions: {
-      en: 'MQTT fits device telemetry. An event-driven backend keeps ingestion separate from slower work such as notifications or assistant replies. PostgreSQL holds the product data; RabbitMQ carries the workflows.',
-      tr: 'MQTT cihaz telemetrisi için uygun. Olay güdümlü backend, veri alımını bildirim veya asistan yanıtı gibi daha yavaş işlerden ayırıyor. PostgreSQL ürün verisini tutuyor; RabbitMQ iş akışlarını taşıyor.',
+      en: 'MQTT fits device telemetry, and we run the broker ourselves. MassTransit is used as a simple event path. Clean architecture gave the solution a clear direction, while vertical slices kept each feature closer to its endpoint. Three branches, development, staging, and production, keep releases separated. Marten was removed after we decided the extra event store was not needed.',
+      tr: 'MQTT cihaz telemetrisi için uygun ve broker’ı kendimiz çalıştırıyoruz. MassTransit sade bir olay yolu olarak kullanılıyor. Clean architecture çözüme net bir yön verdi; dikey dilimler ise her özelliği kendi endpoint’ine yakın tuttu. Development, staging ve production olmak üzere üç branch yayınları ayırıyor. Ek event store’a gerek kalmadığına karar verdikten sonra Marten kaldırıldı.',
     },
     results: {
-      en: 'The backend is in active development as part of Er Eğitim. Public measurements and diagrams will be added here when they can be shared.',
-      tr: 'Backend, Er Eğitim kapsamında aktif olarak geliştiriliyor. Paylaşılabilir ölçümler ve diyagramlar hazır olduğunda buraya eklenecek.',
+      en: 'The system now covers device ingest, authenticated APIs, live updates, subscriptions, notifications, plant tasks, the chatbot, the admin panel, and the deployment path. I am not adding usage numbers here until they can be shared.',
+      tr: 'Sistem şu an cihazdan veri alımını, kimlik doğrulamalı API’leri, canlı güncellemeleri, abonelikleri, bildirimleri, bitki görevlerini, chatbot’u, admin panelini ve yayın yolunu kapsıyor. Paylaşılabilir olmadan kullanım sayısı eklemiyorum.',
     },
     learned: {
-      en: 'Working on Cibik made it clear that I most enjoy the boundary between hardware and software: taking a signal from a device and turning it into something a person can use.',
-      tr: 'Cibik üzerinde çalışmak, en çok donanımla yazılımın sınırından keyif aldığımı netleştirdi: cihazdan gelen sinyali alıp bir insanın kullanabileceği bir şeye dönüştürmek.',
+      en: 'Cibik taught me how a product actually holds together: device data, background work, auth, storage, observability, and deployment. It also taught me that a domain model is expensive to repair after the first design, and that a real-time channel needs the same care as the HTTP API.',
+      tr: 'Cibik bana bir ürünün gerçekte nasıl ayakta durduğunu öğretti: cihaz verisi, arka plan işleri, kimlik doğrulama, depolama, gözlemlenebilirlik ve yayın. Ayrıca ilk tasarımdan sonra domain modelini düzeltmenin pahalı olduğunu ve gerçek zamanlı kanalın HTTP API kadar özen istediğini gördüm.',
     },
   },
   'smart-plant-monitoring': {
