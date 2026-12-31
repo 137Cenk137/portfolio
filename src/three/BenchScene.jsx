@@ -14,6 +14,18 @@ import * as THREE from 'three';
 const reducedMotion =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const sceneTimer = typeof window !== 'undefined' ? new THREE.Timer() : null;
+let sceneFrame = -1;
+
+function sceneElapsed(frame) {
+  if (!sceneTimer) return 0;
+  if (frame !== sceneFrame) {
+    sceneTimer.update(typeof frame === 'number' ? frame : undefined);
+    sceneFrame = frame;
+  }
+  return sceneTimer.getElapsed();
+}
+
 const C = {
   table: '#8a6a4f',
   tableEdge: '#6e5440',
@@ -69,9 +81,9 @@ function ScopeScreen(props) {
     fillTrace(filtered, 0, -0.09, filteredSignal);
   }, [raw, filtered]);
 
-  useFrame(({ clock }) => {
+  useFrame((_state, _delta, frame) => {
     if (reducedMotion) return;
-    const t = clock.elapsedTime;
+    const t = sceneElapsed(frame);
     fillTrace(raw, t, 0.09, rawSignal);
     fillTrace(filtered, t, -0.09, filteredSignal);
   });
@@ -442,9 +454,9 @@ function DevBoard(props) {
 
 function Breadboard(props) {
   const led = useRef();
-  useFrame(({ clock }) => {
+  useFrame((_state, _delta, frame) => {
     if (!led.current || reducedMotion) return;
-    led.current.emissiveIntensity = Math.sin(clock.elapsedTime * 3) > 0 ? 2.2 : 0.15;
+    led.current.emissiveIntensity = Math.sin(sceneElapsed(frame) * 3) > 0 ? 2.2 : 0.15;
   });
   return (
     <group {...props}>
@@ -476,9 +488,9 @@ function Breadboard(props) {
 
 function BlinkingLed(props) {
   const mat = useRef();
-  useFrame(({ clock }) => {
+  useFrame((_state, _delta, frame) => {
     if (!mat.current || reducedMotion) return;
-    mat.current.emissiveIntensity = Math.sin(clock.elapsedTime * 3) > 0 ? 2.2 : 0.15;
+    mat.current.emissiveIntensity = Math.sin(sceneElapsed(frame) * 3) > 0 ? 2.2 : 0.15;
   });
   return (
     <mesh {...props}>
