@@ -34,6 +34,78 @@ export const caseStudies = {
       tr: 'Cibik bana bir ürünün gerçekte nasıl ayakta durduğunu öğretti: cihaz verisi, arka plan işleri, kimlik doğrulama, depolama, gözlemlenebilirlik ve yayın. Ayrıca ilk tasarımdan sonra domain modelini düzeltmenin pahalı olduğunu ve gerçek zamanlı kanalın HTTP API kadar özen istediğini gördüm.',
     },
   },
+  'analog-function-generator': {
+    overview: {
+      en: 'This course project is an analog function generator. It produces square, triangle, and sine waves without a function-generator IC. The target range was 100 Hz to 100 kHz and 50 mVpp to 5 Vpp, with continuous adjustment of frequency and amplitude.',
+      tr: 'Bu ders projesi analog bir fonksiyon üreteci. Fonksiyon üreteci entegresi kullanmadan kare, üçgen ve sinüs üretiyor. Hedef aralık 100 Hz–100 kHz ve 50 mVpp–5 Vpp idi; frekans ve genlik sürekli ayarlanacaktı.',
+    },
+    problem: {
+      en: 'The circuit had to generate the three waveforms from op-amps, transistors, and diodes, keep the output impedance at or below 1 kΩ, and drive a 10 kΩ load in parallel with 100 pF from a ±12 V supply.',
+      tr: 'Devrenin üç dalga biçimini op-amp, transistör ve diyotlarla üretmesi, çıkış empedansını 1 kΩ veya altında tutması ve ±12 V beslemeden 10 kΩ ile 100 pF paralel yüke sürmesi gerekiyordu.',
+    },
+    architecture: {
+      en: 'A Schmitt trigger and a Miller integrator form the oscillator. The square wave is clamped with zener diodes, and the integrator turns that square wave into a triangle. A bipolar differential pair rounds the triangle into a sine, and a difference amplifier removes the DC level. Dividers bring the three waves toward a common amplitude, a selector picks one, and a buffer drives the load.',
+      tr: 'Osilatör, Schmitt tetikleyici ile Miller integratöründen oluşuyor. Kare dalga zener diyotlarla sınırlanıyor, integratör bu kare dalgayı üçgene çeviriyor. Bipolar fark çifti üçgeni sinüse yuvarlıyor, fark yükselteci DC seviyeyi kaldırıyor. Bölücüler üç dalgayı ortak bir genliğe yaklaştırıyor, seçici birini alıyor ve tampon kat yükü sürüyor.',
+    },
+    implementation: {
+      en: 'We designed the blocks, chose the resistor, capacitor, zener, and transistor values, and simulated the circuit in LTspice. The breadboard was then measured on an oscilloscope. The schematics below are the blocks that were simulated and built.',
+      tr: 'Blokları tasarladık, direnç, kondansatör, zener ve transistör değerlerini seçtik ve devreyi LTspice ile simüle ettik. Breadboard daha sonra osiloskopla ölçüldü. Aşağıdaki şemalar simüle edilen ve kurulan bloklar.',
+    },
+    challenges: {
+      en: 'The LM-series op-amps had a low gain-bandwidth product, so at 100 kHz we could not get the output we wanted. THD analysis showed the real distortion on the sine wave. That distortion was tied to slew rate and gain-bandwidth product, not only to the resistor values.',
+      tr: 'LM serisi op-amp’lerin kazanç-bant genişliği düşüktü, bu yüzden 100 kHz’de istediğimiz çıkışı alamadık. THD analizi sinüs üzerindeki gerçek bozulmayı gösterdi. Bu bozulma yalnızca direnç değerlerine değil, slew rate ve kazanç-bant genişliğine bağlıydı.',
+    },
+    decisions: {
+      en: 'The oscillator stayed with the Schmitt-trigger and integrator loop, and the sine was shaped by a differential pair rather than a dedicated IC. LTspice was used before the breadboard so the block behavior could be checked against the hand calculation.',
+      tr: 'Osilatör Schmitt tetikleyici ve integratör döngüsünde kaldı; sinüs, hazır bir entegre yerine fark çiftiyle şekillendirildi. Breadboard’dan önce LTspice kullanıldı; böylece blok davranışı elle yapılan hesapla karşılaştırılabildi.',
+    },
+    results: {
+      en: 'The circuit produced the three waveforms, and LTspice was used to inspect each block. The high-frequency end did not meet the target: with the LM-series op-amps, 100 kHz did not give the intended output. THD analysis confirmed that the sine distortion came from the speed limits of those amplifiers.',
+      tr: 'Devre üç dalga biçimini üretti ve her blok LTspice ile incelendi. Yüksek frekans ucu hedefi karşılamadı: LM serisi op-amp’lerle 100 kHz’de istenen çıkış alınamadı. THD analizi, sinüsteki bozulmanın bu yükselteçlerin hız sınırından geldiğini doğruladı.',
+    },
+    learned: {
+      en: 'A calculated resistor and capacitor value is not enough at the top of the band. The op-amp has to have enough gain-bandwidth product and slew rate, and THD is the measurement that shows whether the sine is actually clean.',
+      tr: 'Bandın üst ucunda hesaplanan direnç ve kondansatör değeri yetmiyor. Op-amp’in yeterli kazanç-bant genişliği ve slew rate’i olması gerekiyor; sinüsün gerçekten temiz olup olmadığını gösteren ölçüm de THD.',
+    },
+    figures: [
+      {
+        src: '/projects/analog-function-generator/schmitt-clamp.jpeg',
+        width: 577,
+        height: 332,
+        caption: { en: 'Schmitt trigger and zener clamp', tr: 'Schmitt tetikleyici ve zener sınırlayıcı' },
+      },
+      {
+        src: '/projects/analog-function-generator/integrator.jpeg',
+        width: 475,
+        height: 352,
+        caption: { en: 'Miller integrator', tr: 'Miller integratörü' },
+      },
+      {
+        src: '/projects/analog-function-generator/sine-shaper.jpeg',
+        width: 567,
+        height: 536,
+        caption: { en: 'BJT differential-pair sine shaper', tr: 'BJT fark çifti sinüs şekillendirici' },
+      },
+      {
+        src: '/projects/analog-function-generator/offset-removal.jpeg',
+        width: 522,
+        height: 287,
+        caption: { en: 'Difference amplifier for DC offset removal', tr: 'DC offset kaldırmak için fark yükselteci' },
+      },
+      {
+        src: '/projects/analog-function-generator/normalize-select.jpeg',
+        width: 491,
+        height: 485,
+        caption: { en: 'Amplitude normalization and waveform selection', tr: 'Genlik normalizasyonu ve dalga seçimi' },
+      },
+      {
+        src: '/projects/analog-function-generator/amplitude-buffer.jpeg',
+        width: 652,
+        height: 267,
+        caption: { en: 'Amplitude control, output buffer, and test load', tr: 'Genlik ayarı, çıkış tamponu ve test yükü' },
+      },
+    ],
+  },
   'smart-plant-monitoring': {
     overview: {
       en: 'An IoT project that collects sensor data, sends it as telemetry, and tracks the condition of a plant.',

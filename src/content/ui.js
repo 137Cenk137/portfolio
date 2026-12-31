@@ -82,6 +82,7 @@ export const ui = {
     decisions: { en: 'Engineering decisions', tr: 'Mühendislik kararları' },
     results: { en: 'Results', tr: 'Sonuçlar' },
     learned: { en: 'What I learned', tr: 'Ne öğrendim' },
+    schematics: { en: 'Circuit schematics', tr: 'Devre şemaları' },
     links: { en: 'Links', tr: 'Bağlantılar' },
   },
   experience: {

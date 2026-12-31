@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { pick } from '@/i18n/pick';
 import { ui } from '@/content/ui';
@@ -28,6 +29,23 @@ export default function CaseStudy({ locale, project, study }) {
         <section key={key} className="flex flex-col gap-3 border-t border-line pt-8">
           <h2 className="text-[22px] font-semibold tracking-[-0.01em]">{pick(labels[key], locale)}</h2>
           <p className="text-[17px] leading-[1.75] text-body">{pick(study[key], locale)}</p>
+          {key === 'architecture' && study.figures?.length > 0 && (
+            <div className="mt-4 flex flex-col gap-8">
+              <h3 className="text-[18px] font-semibold">{pick(labels.schematics, locale)}</h3>
+              {study.figures.map((figure) => (
+                <figure key={figure.src} className="flex flex-col gap-2">
+                  <Image
+                    src={figure.src}
+                    alt={pick(figure.caption, locale)}
+                    width={figure.width}
+                    height={figure.height}
+                    className="h-auto w-full rounded-lg bg-white"
+                  />
+                  <figcaption className="text-sm text-muted">{pick(figure.caption, locale)}</figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
         </section>
       ))}
 

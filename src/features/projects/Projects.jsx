@@ -107,11 +107,6 @@ function ProjectCard({ project, index, locale }) {
         </div>
       </div>
 
-      {project.image && (
-        <div className="min-h-[220px] flex-1 overflow-hidden rounded-xl bg-black/20">
-          <img src={project.image} alt="" className="h-full w-full object-cover" />
-        </div>
-      )}
     </article>
   );
 }

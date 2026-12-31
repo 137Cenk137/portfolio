@@ -25,6 +25,27 @@ export const projects = [
     stack: ['.NET 9', 'MQTT', 'RabbitMQ', 'PostgreSQL', 'SignalR', 'React Native'],
   },
   {
+    slug: 'analog-function-generator',
+    caseStudy: true,
+    featured: true,
+    name: { en: 'Analog function generator', tr: 'Analog fonksiyon üreteci' },
+    color: '#243044',
+    image: '/projects/analog-function-generator/schmitt-clamp.jpeg',
+    tags: [
+      { en: 'Analog electronics', tr: 'Analog elektronik' },
+      { en: 'Course project', tr: 'Ders projesi' },
+    ],
+    description: {
+      en: 'An analog function generator for square, triangle, and sine waves, specified from 100 Hz to 100 kHz and from 50 mVpp to 5 Vpp. We simulated the circuit in LTspice. On the bench, the LM-series op-amps could not deliver the intended output at 100 kHz because their gain-bandwidth product was too low.',
+      tr: 'Kare, üçgen ve sinüs üreten analog bir fonksiyon üreteci. Hedef aralık 100 Hz–100 kHz ve 50 mVpp–5 Vpp idi. Devreyi LTspice ile simüle ettik. Breadboard’da LM serisi op-amp’lerin kazanç-bant genişliği düşük olduğu için 100 kHz’de istediğimiz çıkışı alamadık.',
+    },
+    role: {
+      en: 'Circuit design, LTspice simulation, and measurement',
+      tr: 'Devre tasarımı, LTspice simülasyonu ve ölçüm',
+    },
+    stack: ['Op-amps', 'BJT', 'LTspice', 'Oscilloscope'],
+  },
+  {
     slug: 'truth-or-dare-ai',
     name: 'Truth or Dare AI',
     color: '#45203a',
