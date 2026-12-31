@@ -12,6 +12,7 @@ export default function About({ locale }) {
 
   const facts = [
     { label: a.studying, value: school },
+    { label: a.gpa, value: profile.gpa },
     { label: a.working, value: pick(a.workingValue, locale) },
     { label: a.learning, value: pick(a.learningValue, locale) },
     { label: a.location, value: pick(profile.city, locale) },

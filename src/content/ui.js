@@ -45,6 +45,7 @@ export const ui = {
     ],
     studying: { en: 'Studying', tr: 'Okuyorum' },
     degree: { en: 'Electrical & Electronics Eng.', tr: 'Elektrik-Elektronik Müh.' },
+    gpa: { en: 'GPA', tr: 'Ortalama' },
     working: { en: 'Working', tr: 'Çalışıyorum' },
     workingValue: { en: '', tr: '' },
     learning: { en: 'Learning', tr: 'Öğreniyorum' },

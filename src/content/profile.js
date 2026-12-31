@@ -11,5 +11,6 @@ export const profile = {
   age: 21,
   university: { en: 'Gazi University', tr: 'Gazi Üniversitesi' },
   year: { en: '3rd year', tr: '3. sınıf' },
+  gpa: '3.68',
   lookingFor: { en: '', tr: '' }, // e.g. { en: 'Internship — embedded systems, DSP', tr: 'Staj — gömülü sistemler, DSP' }
 };
