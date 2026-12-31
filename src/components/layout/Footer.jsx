@@ -1,14 +1,10 @@
-'use client';
-
 import Link from 'next/link';
-import ProfileLinks from '@/components/site/ProfileLinks';
-import { useLanguage } from '@/i18n/LanguageContext';
-import { credits, profile } from '@/i18n/content';
+import ProfileLinks from '@/components/ui/ProfileLinks';
+import { credits } from '@/content/credits';
+import { profile } from '@/content/profile';
 import { localizedPath } from '@/lib/site';
 
-export default function Footer() {
-  const { lang } = useLanguage();
-
+export default function Footer({ locale }) {
   return (
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-[1080px] flex-col gap-8 px-6 py-10 sm:px-8">
@@ -17,7 +13,7 @@ export default function Footer() {
             © {new Date().getFullYear()} {profile.name}
           </span>
           <div className="flex flex-wrap items-center gap-3">
-            <Link href={localizedPath(lang, '/contact')} className="hover:text-ink">
+            <Link href={localizedPath(locale, '/contact')} className="hover:text-ink">
               {profile.email}
             </Link>
             <ProfileLinks />
@@ -32,7 +28,7 @@ export default function Footer() {
                 <a href={c.url} target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-ink hover:underline">
                   “{c.title}”
                 </a>{' '}
-                {lang === 'tr' ? '—' : 'by'}{' '}
+                {locale === 'tr' ? '—' : 'by'}{' '}
                 <a href={c.authorUrl} target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-ink hover:underline">
                   {c.author}
                 </a>

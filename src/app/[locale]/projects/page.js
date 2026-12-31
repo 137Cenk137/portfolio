@@ -1,6 +1,6 @@
-import Projects from '@/sections/Projects';
+import Projects from '@/features/projects/Projects';
 import { pick } from '@/i18n/pick';
-import { ui } from '@/i18n/content';
+import { ui } from '@/content/ui';
 import { pageMetadata } from '@/lib/seo';
 import { isLocale } from '@/lib/site';
 import { notFound } from 'next/navigation';
@@ -19,5 +19,5 @@ export async function generateMetadata({ params }) {
 export default async function ProjectsPage({ params }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  return <Projects />;
+  return <Projects locale={locale} />;
 }

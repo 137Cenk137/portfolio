@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
-import CaseStudy from '@/sections/CaseStudy';
-import { getCaseStudy, getProject, projects } from '@/i18n/content';
+import CaseStudy from '@/features/projects/CaseStudy';
+import { getCaseStudy } from '@/content/case-studies';
+import { getProject, projects } from '@/content/projects';
 import { pick } from '@/i18n/pick';
 import { pageMetadata } from '@/lib/seo';
 import { isLocale, locales } from '@/lib/site';
@@ -28,5 +29,5 @@ export default async function ProjectDetailPage({ params }) {
   const project = getProject(slug);
   const study = getCaseStudy(slug);
   if (!isLocale(locale) || !project?.caseStudy || !study) notFound();
-  return <CaseStudy project={project} study={study} />;
+  return <CaseStudy locale={locale} project={project} study={study} />;
 }

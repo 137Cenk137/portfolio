@@ -1,4 +1,4 @@
-import { getProject } from '@/i18n/content';
+import { getProject } from '@/content/projects';
 import { pick } from '@/i18n/pick';
 import { createOgImage, ogContentType, ogSize } from '@/lib/og';
 import { isLocale } from '@/lib/site';

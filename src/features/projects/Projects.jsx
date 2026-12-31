@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { pick, useLanguage } from '@/i18n/LanguageContext';
-import { profile, projects, ui } from '@/i18n/content';
+import { pick } from '@/i18n/pick';
+import { profile } from '@/content/profile';
+import { projects } from '@/content/projects';
+import { ui } from '@/content/ui';
 import { localizedPath } from '@/lib/site';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -33,10 +35,10 @@ function Reveal({ side, children }) {
   );
 }
 
-function ProjectCard({ project, index, lang }) {
+function ProjectCard({ project, index, locale }) {
   const p = ui.projects;
   const planned = project.planned;
-  const detailHref = project.caseStudy ? localizedPath(lang, `/projects/${project.slug}`) : null;
+  const detailHref = project.caseStudy ? localizedPath(locale, `/projects/${project.slug}`) : null;
 
   return (
     <article
@@ -53,20 +55,20 @@ function ProjectCard({ project, index, lang }) {
                 key={tag.en}
                 className={`rounded-full px-3 py-1 text-xs ${planned ? 'border border-line-3 text-muted' : 'bg-white/12 text-white/85'}`}
               >
-                {pick(tag, lang)}
+                {pick(tag, locale)}
               </li>
             ))}
           </ul>
           <span className={`font-mono text-sm ${planned ? 'text-muted' : 'text-white/60'}`}>{pad(index + 1)}</span>
         </div>
 
-        <h3 className="mt-2 text-[34px] font-semibold leading-tight tracking-[-0.02em] sm:text-[44px]">{pick(project.name, lang)}</h3>
+        <h3 className="mt-2 text-[34px] font-semibold leading-tight tracking-[-0.02em] sm:text-[44px]">{pick(project.name, locale)}</h3>
         <p className={`max-w-[560px] text-base leading-[1.7] sm:text-[17px] ${planned ? 'text-body' : 'text-white/85'}`}>
-          {pick(project.description, lang)}
+          {pick(project.description, locale)}
         </p>
         {project.role && (
           <p className={`text-[15px] ${planned ? 'text-muted' : 'text-white/65'}`}>
-            {pick(p.role, lang)}: {pick(project.role, lang)}
+            {pick(p.role, locale)}: {pick(project.role, locale)}
           </p>
         )}
 
@@ -80,7 +82,7 @@ function ProjectCard({ project, index, lang }) {
                 rel="noreferrer"
                 className="inline-flex min-h-11 items-center rounded-full border border-white/30 px-5 text-sm hover:bg-white/10"
               >
-                {pick(p.code, lang)}
+                {pick(p.code, locale)}
               </a>
             )}
             {detailHref && (
@@ -88,7 +90,7 @@ function ProjectCard({ project, index, lang }) {
                 href={detailHref}
                 className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-medium text-black hover:bg-white/90"
               >
-                {pick(p.open, lang)} →
+                {pick(p.open, locale)} →
               </Link>
             )}
             {project.link && (
@@ -98,7 +100,7 @@ function ProjectCard({ project, index, lang }) {
                 rel="noreferrer"
                 className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-medium text-black hover:bg-white/90"
               >
-                {pick(p.open, lang)} →
+                {pick(p.open, locale)} →
               </a>
             )}
           </div>
@@ -114,8 +116,7 @@ function ProjectCard({ project, index, lang }) {
   );
 }
 
-export default function Projects({ featuredOnly = false, showHeading = true }) {
-  const { lang } = useLanguage();
+export default function Projects({ locale, featuredOnly = false, showHeading = true }) {
   const p = ui.projects;
   const items = featuredOnly ? projects.filter((project) => project.featured) : projects;
 
@@ -126,19 +127,19 @@ export default function Projects({ featuredOnly = false, showHeading = true }) {
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="flex flex-col gap-2">
               <h2 className="text-[32px] font-semibold tracking-[-0.01em] sm:text-[40px]">
-                {pick(featuredOnly ? p.selected : p.title, lang)}
+                {pick(featuredOnly ? p.selected : p.title, locale)}
               </h2>
-              <p className="text-muted">{pick(featuredOnly ? p.selectedSubtitle : p.subtitle, lang)}</p>
+              <p className="text-muted">{pick(featuredOnly ? p.selectedSubtitle : p.subtitle, locale)}</p>
             </div>
             <div className="flex items-center gap-4">
               {featuredOnly && (
-                <Link href={localizedPath(lang, '/projects')} className="text-sm text-muted hover:text-ink">
-                  {pick(p.viewAll, lang)}
+                <Link href={localizedPath(locale, '/projects')} className="text-sm text-muted hover:text-ink">
+                  {pick(p.viewAll, locale)}
                 </Link>
               )}
               {profile.github && (
                 <a href={profile.github} target="_blank" rel="noreferrer" className="text-sm text-muted hover:text-ink">
-                  {pick(p.allOnGithub, lang)}
+                  {pick(p.allOnGithub, locale)}
                 </a>
               )}
             </div>
@@ -148,7 +149,7 @@ export default function Projects({ featuredOnly = false, showHeading = true }) {
         <div className="flex flex-col gap-8 md:gap-14">
           {items.map((project, i) => (
             <Reveal key={project.slug} side={i % 2 === 0 ? 'left' : 'right'}>
-              <ProjectCard project={project} index={i} lang={lang} />
+              <ProjectCard project={project} index={i} locale={locale} />
             </Reveal>
           ))}
         </div>

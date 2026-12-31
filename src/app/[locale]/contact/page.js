@@ -1,6 +1,7 @@
-import ContactForm from '@/sections/ContactForm';
+import ContactForm from '@/features/contact/ContactForm';
 import { pick } from '@/i18n/pick';
-import { profile, ui } from '@/i18n/content';
+import { profile } from '@/content/profile';
+import { ui } from '@/content/ui';
 import { pageMetadata } from '@/lib/seo';
 import { isLocale } from '@/lib/site';
 import { notFound } from 'next/navigation';
@@ -29,7 +30,7 @@ export default async function ContactPage({ params }) {
             {profile.email}
           </a>
         </div>
-        <ContactForm />
+        <ContactForm locale={locale} />
       </div>
     </section>
   );

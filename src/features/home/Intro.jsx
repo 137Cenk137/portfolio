@@ -1,17 +1,16 @@
-'use client';
-
 import Link from 'next/link';
-import ProfileLinks from '@/components/site/ProfileLinks';
-import ProfilePhoto from '@/components/site/ProfilePhoto';
-import { pick, useLanguage } from '@/i18n/LanguageContext';
-import { profile, proof, ui } from '@/i18n/content';
+import ProfileLinks from '@/components/ui/ProfileLinks';
+import ProfilePhoto from '@/components/ui/ProfilePhoto';
+import { pick } from '@/i18n/pick';
+import { proof } from '@/content/experience';
+import { profile } from '@/content/profile';
+import { ui } from '@/content/ui';
 import { localizedPath } from '@/lib/site';
 
-export default function Intro() {
-  const { lang } = useLanguage();
-  const t = (key) => pick(ui.hero[key], lang);
+export default function Intro({ locale }) {
+  const t = (key) => pick(ui.hero[key], locale);
 
-  const facts = [pick(profile.city, lang), profile.age && `${profile.age} ${t('age')}`].filter(Boolean);
+  const facts = [pick(profile.city, locale), profile.age && `${profile.age} ${t('age')}`].filter(Boolean);
   const hasLinks = [profile.github, profile.linkedin, profile.cv].some(Boolean);
   const initials = profile.name
     .split(' ')
@@ -33,7 +32,7 @@ export default function Intro() {
 
           <div className="mt-2 flex flex-wrap gap-3">
             <Link
-              href={localizedPath(lang, '/contact')}
+              href={localizedPath(locale, '/contact')}
               className="inline-flex min-h-11 items-center rounded-full bg-ink px-6 text-[15px] font-medium text-ground transition-opacity hover:opacity-85"
             >
               {t('contact')}
@@ -67,7 +66,7 @@ export default function Intro() {
               className={`flex flex-col gap-1 py-8 sm:px-8 ${i > 0 ? 'border-t border-line sm:border-l sm:border-t-0' : ''} ${i === 0 ? 'sm:pl-0' : ''}`}
             >
               <dd className="order-1 text-[40px] font-semibold leading-none tracking-tight">{item.value}</dd>
-              <dt className="order-2 text-sm text-muted">{pick(item.label, lang)}</dt>
+              <dt className="order-2 text-sm text-muted">{pick(item.label, locale)}</dt>
             </div>
           ))}
         </dl>

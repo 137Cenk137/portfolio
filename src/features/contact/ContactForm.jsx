@@ -2,22 +2,21 @@
 
 import { useActionState } from 'react';
 import { sendContactMessage } from '@/app/actions/contact';
-import { pick, useLanguage } from '@/i18n/LanguageContext';
-import { ui } from '@/i18n/content';
+import { pick } from '@/i18n/pick';
+import { ui } from '@/content/ui';
 
 const initialState = { status: 'idle' };
 
-export default function ContactForm() {
-  const { lang } = useLanguage();
+export default function ContactForm({ locale }) {
   const t = ui.contact;
   const [state, action, pending] = useActionState(sendContactMessage, initialState);
   const topics = Object.entries(t.topics);
 
   return (
     <form action={action} className="flex max-w-[640px] flex-col gap-5">
-      <input type="hidden" name="locale" value={lang} />
+      <input type="hidden" name="locale" value={locale} />
       <label className="flex flex-col gap-2 text-sm text-muted">
-        {pick(t.name, lang)}
+        {pick(t.name, locale)}
         <input
           name="name"
           required
@@ -26,7 +25,7 @@ export default function ContactForm() {
         />
       </label>
       <label className="flex flex-col gap-2 text-sm text-muted">
-        {pick(t.email, lang)}
+        {pick(t.email, locale)}
         <input
           name="email"
           type="email"
@@ -36,7 +35,7 @@ export default function ContactForm() {
         />
       </label>
       <label className="flex flex-col gap-2 text-sm text-muted">
-        {pick(t.topic, lang)}
+        {pick(t.topic, locale)}
         <select
           name="topic"
           required
@@ -45,13 +44,13 @@ export default function ContactForm() {
         >
           {topics.map(([value, label]) => (
             <option key={value} value={value}>
-              {pick(label, lang)}
+              {pick(label, locale)}
             </option>
           ))}
         </select>
       </label>
       <label className="flex flex-col gap-2 text-sm text-muted">
-        {pick(t.message, lang)}
+        {pick(t.message, locale)}
         <textarea
           name="message"
           required
@@ -65,11 +64,11 @@ export default function ContactForm() {
         disabled={pending}
         className="inline-flex min-h-11 w-fit items-center rounded-full bg-ink px-6 text-[15px] font-medium text-ground transition-opacity hover:opacity-85 disabled:opacity-60"
       >
-        {pending ? pick(t.sending, lang) : pick(t.send, lang)}
+        {pending ? pick(t.sending, locale) : pick(t.send, locale)}
       </button>
-      {state.status === 'success' && <p className="text-sm text-accent">{pick(t.success, lang)}</p>}
-      {state.status === 'invalid' && <p className="text-sm text-muted">{pick(t.invalid, lang)}</p>}
-      {state.status === 'error' && <p className="text-sm text-muted">{pick(t.error, lang)}</p>}
+      {state.status === 'success' && <p className="text-sm text-accent">{pick(t.success, locale)}</p>}
+      {state.status === 'invalid' && <p className="text-sm text-muted">{pick(t.invalid, locale)}</p>}
+      {state.status === 'error' && <p className="text-sm text-muted">{pick(t.error, locale)}</p>}
     </form>
   );
 }

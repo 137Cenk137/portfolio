@@ -1,7 +1,7 @@
-import About from '@/sections/About';
-import Experience from '@/sections/Experience';
+import About from '@/features/about/About';
+import Experience from '@/features/about/Experience';
 import { pick } from '@/i18n/pick';
-import { ui } from '@/i18n/content';
+import { ui } from '@/content/ui';
 import { pageMetadata } from '@/lib/seo';
 import { isLocale } from '@/lib/site';
 import { notFound } from 'next/navigation';
@@ -23,8 +23,8 @@ export default async function AboutPage({ params }) {
 
   return (
     <>
-      <About />
-      <Experience />
+      <About locale={locale} />
+      <Experience locale={locale} />
     </>
   );
 }

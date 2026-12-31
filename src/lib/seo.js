@@ -1,4 +1,4 @@
-import { profile } from '@/i18n/content';
+import { profile } from '@/content/profile';
 import { absoluteUrl, defaultLocale, locales, localizedPath, siteUrl } from '@/lib/site';
 
 export function languageAlternates(path = '/') {

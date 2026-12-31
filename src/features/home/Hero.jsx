@@ -3,21 +3,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { pick, useLanguage } from '@/i18n/LanguageContext';
-import { profile, ui } from '@/i18n/content';
+import { pick } from '@/i18n/pick';
+import { profile } from '@/content/profile';
+import { ui } from '@/content/ui';
 import { localizedPath } from '@/lib/site';
 
 const BenchScene = dynamic(() => import('@/three/BenchScene'), { ssr: false });
 
-export default function Hero() {
-  const { lang } = useLanguage();
-  const t = (key) => pick(ui.hero[key], lang);
+export default function Hero({ locale }) {
+  const t = (key) => pick(ui.hero[key], locale);
   const [before, accent, after] = t('tagline');
   const corners = [
-    { href: localizedPath(lang, '/about'), key: 'about', pos: 'left-5 top-6 sm:left-8' },
-    { href: localizedPath(lang, '/projects'), key: 'projects', pos: 'right-5 top-6 sm:right-8' },
-    { href: localizedPath(lang, '/about'), key: 'experience', pos: 'bottom-8 left-5 sm:left-8' },
-    { href: localizedPath(lang, '/contact'), key: 'contact', pos: 'bottom-8 right-5 sm:right-8' },
+    { href: localizedPath(locale, '/about'), key: 'about', pos: 'left-5 top-6 sm:left-8' },
+    { href: localizedPath(locale, '/projects'), key: 'projects', pos: 'right-5 top-6 sm:right-8' },
+    { href: localizedPath(locale, '/about'), key: 'experience', pos: 'bottom-8 left-5 sm:left-8' },
+    { href: localizedPath(locale, '/contact'), key: 'contact', pos: 'bottom-8 right-5 sm:right-8' },
   ];
 
   const ref = useRef(null);
@@ -72,7 +72,7 @@ export default function Hero() {
             href={corner.href}
             className={`corner-link absolute z-10 pb-1 text-xl text-ink sm:text-[28px] ${corner.pos}`}
           >
-            {pick(ui.nav[corner.key], lang)}
+            {pick(ui.nav[corner.key], locale)}
           </Link>
         ))}
       </nav>

@@ -1,9 +1,9 @@
-import Hero from '@/sections/Hero';
-import Intro from '@/sections/Intro';
-import Projects from '@/sections/Projects';
-import HomeCta from '@/sections/HomeCta';
+import Hero from '@/features/home/Hero';
+import Intro from '@/features/home/Intro';
+import Projects from '@/features/projects/Projects';
+import HomeCta from '@/features/home/HomeCta';
 import { pick } from '@/i18n/pick';
-import { ui } from '@/i18n/content';
+import { ui } from '@/content/ui';
 import { pageMetadata } from '@/lib/seo';
 import { isLocale } from '@/lib/site';
 import { notFound } from 'next/navigation';
@@ -25,10 +25,10 @@ export default async function HomePage({ params }) {
 
   return (
     <>
-      <Hero />
-      <Intro />
-      <Projects featuredOnly />
-      <HomeCta />
+      <Hero locale={locale} />
+      <Intro locale={locale} />
+      <Projects locale={locale} featuredOnly />
+      <HomeCta locale={locale} />
     </>
   );
 }

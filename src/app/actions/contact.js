@@ -2,7 +2,7 @@
 
 import { Resend } from 'resend';
 import { z } from 'zod';
-import { profile } from '@/i18n/content';
+import { profile } from '@/content/profile';
 
 const schema = z.object({
   name: z.string().trim().min(1).max(120),

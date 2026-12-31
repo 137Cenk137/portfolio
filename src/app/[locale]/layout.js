@@ -1,10 +1,9 @@
 import { notFound } from 'next/navigation';
 import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
-import Header from '@/sections/Header';
-import Footer from '@/sections/Footer';
-import ThemeScript from '@/components/site/ThemeScript';
-import JsonLd from '@/components/site/JsonLd';
-import LanguageProvider from '@/i18n/LanguageProvider';
+import Header from '@/components/layout/Header';
+import Footer from '@/components/layout/Footer';
+import ThemeScript from '@/components/ui/ThemeScript';
+import JsonLd from '@/components/ui/JsonLd';
 import { personJsonLd, websiteJsonLd } from '@/lib/seo';
 import { isLocale, locales, siteUrl } from '@/lib/site';
 import '../globals.css';
@@ -53,11 +52,9 @@ export default async function LocaleLayout({ children, params }) {
       <body>
         <JsonLd data={personJsonLd()} />
         <JsonLd data={websiteJsonLd()} />
-        <LanguageProvider locale={locale}>
-          <Header />
-          <main>{children}</main>
-          <Footer />
-        </LanguageProvider>
+        <Header locale={locale} />
+        <main>{children}</main>
+        <Footer locale={locale} />
       </body>
     </html>
   );

@@ -1,5 +1,5 @@
 import { pick } from '@/i18n/pick';
-import { ui } from '@/i18n/content';
+import { ui } from '@/content/ui';
 import { createOgImage, ogContentType, ogSize } from '@/lib/og';
 import { isLocale } from '@/lib/site';
 

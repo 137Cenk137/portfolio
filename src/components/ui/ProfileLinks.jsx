@@ -1,4 +1,4 @@
-import { profile } from '@/i18n/content';
+import { profile } from '@/content/profile';
 
 const links = [
   { label: 'GitHub', href: profile.github },

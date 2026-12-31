@@ -1,4 +1,4 @@
-import { projects } from '@/i18n/content';
+import { projects } from '@/content/projects';
 import { languageAlternates } from '@/lib/seo';
 import { absoluteUrl, defaultLocale, localizedPath } from '@/lib/site';
 
