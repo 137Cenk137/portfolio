@@ -12,10 +12,10 @@ export const projects = [
     tags: [
       { en: 'Hardware + software', tr: 'Donanım + yazılım' },
       { en: 'Er Eğitim', tr: 'Er Eğitim' },
-      { en: '2025 —', tr: '2025 —' },
+      { en: '2025 — 2027', tr: '2025 — 2027' },
     ],
     description: {
-      en: 'A plant-growing platform. Devices send measurements over our own MQTT broker; the .NET 9 backend I work on stores them in PostgreSQL, moves slower work through RabbitMQ, and serves the mobile app, admin panel, and AI assistant.',
+      en: 'A plant-growing platform. Devices send measurements over our own MQTT broker; the .NET 9 backend I worked on stores them in PostgreSQL, moves slower work through RabbitMQ, and serves the mobile app, admin panel, and AI assistant.',
       tr: 'Bitki yetiştirmeyi öğreten bir platform. Cihazlar kendi MQTT sunucumuza ölçüm gönderiyor; üzerinde çalıştığım .NET 9 backend bu veriyi PostgreSQL’de tutuyor, daha yavaş işleri RabbitMQ ile taşıyor ve mobil uygulamaya, admin paneline ve yapay zekâ asistanına sunuyor.',
     },
     role: {

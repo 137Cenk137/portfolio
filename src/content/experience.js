@@ -10,11 +10,11 @@ export const proof = [
 /* ---------- Experience ---------- */
 export const experiences = [
   {
-    date: { en: 'Mar 2025 — present', tr: 'Mart 2025 — bugün' },
+    date: { en: 'Mar 2025 — Jan 2027', tr: 'Mart 2025 — Ocak 2027' },
     title: { en: 'Co-founder & full-stack developer · Er Eğitim', tr: 'Kurucu ortak & full-stack geliştirici · Er Eğitim' },
     description: {
-      en: "I work on Cibik across the backend, the React Native app, the Refine admin panel, and the Coolify infrastructure: MQTT telemetry, RabbitMQ workflows, subscriptions, live updates, and the AI assistant.",
-      tr: "Cibik'te backend, React Native uygulama, Refine admin paneli ve Coolify altyapısı üzerinde çalışıyorum: MQTT telemetrisi, RabbitMQ akışları, abonelikler, canlı güncellemeler ve yapay zekâ asistanı.",
+      en: "I worked on Cibik across the backend, the React Native app, the Refine admin panel, and the Coolify infrastructure: MQTT telemetry, RabbitMQ workflows, subscriptions, live updates, and the AI assistant. I left the partnership in January 2027.",
+      tr: "Cibik'te backend, React Native uygulama, Refine admin paneli ve Coolify altyapısı üzerinde çalıştım: MQTT telemetrisi, RabbitMQ akışları, abonelikler, canlı güncellemeler ve yapay zekâ asistanı. Ocak 2027'de ortaklıktan ayrıldım.",
     },
   },
   {
