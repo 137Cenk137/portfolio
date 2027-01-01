@@ -39,6 +39,7 @@ export default function Header({ locale }) {
   const links = [
     { href: localizedPath(locale, '/about'), label: pick(ui.nav.about, locale) },
     { href: localizedPath(locale, '/projects'), label: pick(ui.nav.projects, locale) },
+    { href: localizedPath(locale, '/services'), label: pick(ui.nav.services, locale) },
     { href: localizedPath(locale, '/contact'), label: pick(ui.nav.contact, locale) },
   ];
 

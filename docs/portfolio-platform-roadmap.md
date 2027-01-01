@@ -26,7 +26,7 @@ Electrical and electronics engineering student focused on embedded systems and s
 - Visual language stays: IBM Plex, existing color tokens, theme toggle, 3D bench hero.
 - Homepage keeps the 3D hero, then a short intro and selected projects.
 - Full case studies: Cibik and smart plant monitoring. Truth or Dare AI, PromptSharper, and the planned DSP project stay as cards.
-- No Services page. Contact collects internship, project, and collaboration requests.
+- Services page lists five offerings without prices: project idea consulting, mobile SaaS, automation, electrical and electronics, and embedded systems with signal processing. Contact collects internship, project, and collaboration requests.
 - Default language is English. The TR/EN control switches to the same page in the other locale.
 - Contact form sends mail through Resend to `cenk33m@gmail.com`.
 - Measurement in Phase 1: technical SEO and Google Search Console. PostHog waits for Phase 2.
@@ -40,6 +40,7 @@ Electrical and electronics engineering student focused on embedded systems and s
 - `/en/projects`, `/tr/projects` — project list
 - `/en/projects/cibik`, `/tr/projects/cibik`
 - `/en/projects/smart-plant-monitoring`, `/tr/projects/smart-plant-monitoring`
+- `/en/services`, `/tr/services` — service catalog
 - `/en/contact`, `/tr/contact`
 
 URL path segments stay in English. Only the page content is translated.

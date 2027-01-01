@@ -3,6 +3,7 @@ export const ui = {
   nav: {
     about: { en: 'About', tr: 'Hakkımda' },
     projects: { en: 'Projects', tr: 'Projeler' },
+    services: { en: 'Services', tr: 'Hizmetler' },
     experience: { en: 'Experience', tr: 'Deneyim' },
     contact: { en: 'Contact', tr: 'İletişim' },
   },
@@ -132,11 +133,24 @@ export const ui = {
       en: 'Hardware, software and embedded projects by Cenk Kıran.',
       tr: 'Cenk Kıran’ın donanım, yazılım ve gömülü sistem projeleri.',
     },
+    servicesTitle: { en: 'Services · Cenk Kıran', tr: 'Hizmetler · Cenk Kıran' },
+    servicesDescription: {
+      en: 'Project consulting, mobile SaaS, automation, electronics, and embedded work by Cenk Kıran.',
+      tr: 'Cenk Kıran’ın proje danışmanlığı, mobil SaaS, otomasyon, elektronik ve gömülü sistem hizmetleri.',
+    },
     contactTitle: { en: 'Contact · Cenk Kıran', tr: 'İletişim · Cenk Kıran' },
     contactDescription: {
       en: 'Contact Cenk Kıran about an internship, a project, or a collaboration.',
       tr: 'Staj, proje veya işbirliği için Cenk Kıran ile iletişime geç.',
     },
+  },
+  services: {
+    title: { en: 'Services', tr: 'Hizmetler' },
+    intro: {
+      en: 'Work for individuals and small businesses, from an early project idea to a circuit, a mobile product, or an automated flow.',
+      tr: 'Bireyler ve küçük işletmeler için; erken bir proje fikrinden devreye, mobil ürüne veya otomatik bir akışa kadar.',
+    },
+    contact: { en: 'Get in touch', tr: 'İletişime geç' },
   },
   homeCta: {
     title: { en: 'Let’s talk about an internship, a project, or a question.', tr: 'Bir staj, bir proje ya da bir soru için yazabilirsin.' },
