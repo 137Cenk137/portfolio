@@ -23,11 +23,13 @@ export function pageMetadata({ locale, path = '/', title, description }) {
       siteName: profile.name,
       locale: locale === 'tr' ? 'tr_TR' : 'en_US',
       type: 'website',
+      images: ['/opengraph-image'],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
+      images: ['/opengraph-image'],
     },
   };
 }
