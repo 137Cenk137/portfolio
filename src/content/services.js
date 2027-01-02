@@ -16,6 +16,14 @@ export const services = [
     },
   },
   {
+    slug: 'devops-Infrastructure',
+    title: { en: 'DevOps & Infrastructure', tr: 'Devops & altyapı kurulumu' },
+    description: {
+      en: 'Docker and deployment setup, CI/CD pipelines, PostgreSQL backups, monitoring and alerting, log management, Cloudflare configuration, and security updates.',
+      tr: 'Docker ve deployment altyapısı, CI/CD pipeline, PostgreSQL yedekleme, izleme ve alarm, log yönetimi, Cloudflare yapılandırması, güvenlik ve güncelleme yönetimi.',
+    },
+  },
+  {
     slug: 'automation',
     title: { en: 'Automation', tr: 'Otomasyon' },
     description: {
