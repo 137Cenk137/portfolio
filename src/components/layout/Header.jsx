@@ -7,6 +7,7 @@ import { pick } from '@/i18n/pick';
 import { profile } from '@/content/profile';
 import { ui } from '@/content/ui';
 import { localizedPath, switchLocalePath } from '@/lib/site';
+import { toParisienne } from '@/lib/typography';
 
 function LangToggle({ locale }) {
   const pathname = usePathname();
@@ -46,7 +47,7 @@ export default function Header({ locale }) {
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-ground/85 backdrop-blur">
       <nav className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-1 sm:h-14 sm:flex-nowrap sm:px-8 sm:py-0">
-        <Link href={localizedPath(locale)} className="text-[15px] font-semibold tracking-tight text-ink">
+        <Link href={localizedPath(locale)} className={`${toParisienne()} text-[22px] leading-none text-ink`}>
           {profile.name}
         </Link>
         <div className="flex items-center gap-3 sm:gap-5">

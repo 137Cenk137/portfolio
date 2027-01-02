@@ -32,6 +32,7 @@
 @theme inline {
   --font-sans: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-parisienne: var(--font-parisienne-face), cursive;
 
   --color-ground: var(--ground);
   --color-surface: var(--surface);

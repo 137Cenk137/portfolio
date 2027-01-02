@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import ThemeScript from '@/components/ui/ThemeScript';
@@ -21,6 +22,13 @@ const plexMono = IBM_Plex_Mono({
   display: 'swap',
   preload: false,
   variable: '--font-ibm-plex-mono',
+});
+
+const parisienne = localFont({
+  src: '../../assets/fonts/Parisienne-Regular.ttf',
+  weight: '400',
+  display: 'swap',
+  variable: '--font-parisienne-face',
 });
 
 export const metadata = {
@@ -45,7 +53,7 @@ export default async function LocaleLayout({ children, params }) {
   if (!isLocale(locale)) notFound();
 
   return (
-    <html lang={locale} className={`${plexSans.variable} ${plexMono.variable}`} suppressHydrationWarning>
+    <html lang={locale} className={`${plexSans.variable} ${plexMono.variable} ${parisienne.variable}`} suppressHydrationWarning>
       <head>
         <ThemeScript />
       </head>
